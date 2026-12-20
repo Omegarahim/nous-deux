@@ -24,13 +24,16 @@
 --a:#6c9ccb;--b:#df7d9c;--both:#a089b3;
 --pink:#df7d9c;--yellow:#f3eac3;--grad:linear-gradient(90deg,#f8e0e7,#d6c8da);
 --onp:#3b3049;--ondeep:#fff;--pribg:#3b3049;--prifg:#fff;--tabon:#f8e0e7;
---sh:0 2px 6px rgba(59,48,73,.10),0 1px 2px rgba(59,48,73,.06);--shup:0 -2px 10px rgba(59,48,73,.06)}
+--sh:0 4px 12px rgba(59,48,73,.16),0 1px 3px rgba(59,48,73,.10);--shup:0 -3px 14px rgba(59,48,73,.10)}
 :root[data-mode=dark]{color-scheme:dark;
---bg:#1d1824;--card:#28212f;--soft:#221c29;--line:#3a3044;--hero:linear-gradient(135deg,#4a3343,#3a3248);
+--bg:#16263a;--card:#1f3249;--soft:#1a2c42;--line:#2f4560;--hero:linear-gradient(135deg,#f8e0e7,#e6dcea);
 --deep:#f2a7c0;--ink:#f5eff7;--mute:#b5a8bf;
 --a:#8db6dd;--b:#eb94b0;--both:#b9a2cb;
---ondeep:#3b3049;--pribg:#f8e0e7;--prifg:#3b3049;--tabon:#45303f;
---sh:0 2px 8px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25);--shup:0 -2px 12px rgba(0,0,0,.3)}
+--ondeep:#3b3049;--pribg:#f8e0e7;--prifg:#3b3049;--tabon:#2c4a6a;
+--sh:0 5px 14px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.3);--shup:0 -3px 14px rgba(0,0,0,.35)}
+:root[data-mode=dark] :is(.hello,.pushcard,.banner){color:#3b3049;border-color:transparent}
+:root[data-mode=dark] .hello p{color:#7b6f86}
+:root[data-mode=dark] .pushcard b,:root[data-mode=dark] .banner b{color:#3b3049}
 .btn,.icon,.nav,.chip,.item,.hello,.pushcard,.banner,.grid,.go button{box-shadow:var(--sh)}
 input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{box-shadow:inset 0 1px 2px rgba(59,48,73,.06)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:15px}
@@ -661,7 +664,7 @@ function openMe(){ $('darkToggle').checked = document.documentElement.dataset.mo
 $('settingsBtn').onclick = openMe;
 function applyMode(dark){
   if (dark) document.documentElement.dataset.mode = 'dark'; else delete document.documentElement.dataset.mode;
-  document.querySelector('meta[name=theme-color]').content = dark ? '#1d1824' : '#fbf7fa';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#16263a' : '#fbf7fa';
   try { localStorage.setItem('nd-theme', dark ? 'dark' : 'light'); } catch {}
 }
 $('darkToggle').checked = document.documentElement.dataset.mode === 'dark';
@@ -820,7 +823,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '7';
+const APP_VERSION = '8';
 let swReg = null;
 async function checkUpdate(){
   try {
