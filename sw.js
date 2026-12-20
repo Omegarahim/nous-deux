@@ -1,5 +1,5 @@
 // Service worker de Nous deux : appli disponible même avec un réseau faible, et notifications push.
-const CACHE = "nous-deux-v3";
+const CACHE = "nous-deux-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "js/config.js", "icons/icon-180.png", "icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
@@ -19,9 +19,9 @@ self.addEventListener("fetch", (e) => {
 // Notification affichée même appli fermée et écran verrouillé, avec la pastille sur l'icône (iOS 16.4+).
 self.addEventListener("push", (e) => {
   let n = {};
-  try { n = e.data ? e.data.json() : {}; } catch { n = { title: "Nous deux", body: e.data ? e.data.text() : "" }; }
+  try { n = e.data ? e.data.json() : {}; } catch { n = { title: "Nounou&Nouna", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(Promise.all([
-    self.registration.showNotification(n.title || "Nous deux", { body: n.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: n.tag, data: { url: n.url || "#accueil" } }),
+    self.registration.showNotification(n.title || "Nounou&Nouna", { body: n.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: n.tag, data: { url: n.url || "#accueil" } }),
     typeof n.badge === "number" && self.navigator.setAppBadge ? self.navigator.setAppBadge(n.badge).catch(() => {}) : null,
   ]));
 });

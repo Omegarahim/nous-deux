@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#0b1630">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Nous deux">
+<meta name="apple-mobile-web-app-title" content="Nounou&amp;Nouna">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-64.png">
 <script src="js/config.js"></script>
-<title>Nous deux</title>
+<title>Nounou&amp;Nouna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Sniglet:wght@800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
 --bg:#0b1630;--card:#13224a;--soft:#0f1d40;--line:#22366b;--hero:#0f2552;
@@ -31,6 +31,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
 h1,h2,.block>h3{font-family:Fredoka,Nunito,sans-serif}
 h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;flex:1}
+.brand{font-family:Sniglet,Fredoka,sans-serif;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.brand span{color:var(--b)}
 h2{font-size:22px;margin:0;font-weight:700}
 .who{display:flex;gap:6px;align-items:center}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none}
@@ -131,7 +133,7 @@ body.locked{overflow:hidden}
 </head>
 <body>
 <header><div class="bar">
-  <h1>Nous deux</h1>
+  <h1 class="brand">Nounou<span>&amp;</span>Nouna</h1>
   <div class="who" id="who"></div>
   <button class="icon" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
   <button class="icon" id="settingsBtn" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
@@ -139,7 +141,7 @@ body.locked{overflow:hidden}
 
 <div id="login" hidden><form class="box" id="lgForm">
   <img src="icons/icon-180.png" alt="">
-  <h2>Nous deux</h2>
+  <h2 class="brand">Nounou<span>&amp;</span>Nouna</h2>
   <p class="note" style="margin:0">Votre organisation à deux : rendez-vous, planning et tâches de la maison. Pas de compte à créer : la première personne choisit le code du couple, l’autre entre le même code.</p>
   <label>Votre prénom<input type="text" id="lgName" required autocomplete="given-name" placeholder="Rahim"></label>
   <label>Code du couple<input type="password" id="lgCode" required minlength="6" autocomplete="off" placeholder="6 caractères minimum"></label>
@@ -789,7 +791,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '3';
+const APP_VERSION = '4';
 let swReg = null;
 async function checkUpdate(){
   try {
