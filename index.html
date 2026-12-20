@@ -31,7 +31,10 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
 h1,h2,.block>h3{font-family:Fredoka,Nunito,sans-serif}
 h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;flex:1}
-.brand{font-family:Sniglet,Fredoka,sans-serif;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.brand{font-family:Sniglet,Fredoka,sans-serif;font-weight:800;white-space:nowrap}
+h1.brand{font-size:clamp(17px,5.2vw,26px);overflow:hidden;text-overflow:ellipsis}
+.bar{gap:8px}.bar .av{width:26px;height:26px;font-size:12px}.who{gap:4px}
+@media(max-width:380px){.icon{width:42px;height:42px}}
 .brand span{color:var(--b)}
 h2{font-size:22px;margin:0;font-weight:700}
 .who{display:flex;gap:6px;align-items:center}
@@ -791,7 +794,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '4';
+const APP_VERSION = '5';
 let swReg = null;
 async function checkUpdate(){
   try {
