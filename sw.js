@@ -1,5 +1,5 @@
 // Service worker de Nous deux : appli disponible même avec un réseau faible, et notifications push.
-const CACHE = "nous-deux-v1";
+const CACHE = "nous-deux-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "js/config.js", "icons/icon-180.png", "icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

@@ -61,7 +61,7 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:28px
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .go button{height:52px;padding:0 22px;border-radius:26px;border:0;font-weight:800;font-size:16px;color:#fff;display:inline-flex;align-items:center;gap:8px}
-.go .y{background:var(--yellow);color:#2a2100}.go .p{background:var(--pink)}.go .g{background:var(--grad)}
+.go .y{background:var(--yellow);color:#2a2100}.go .p{background:var(--pink)}.go .g{background:var(--grad)}.go .c{background:#1fb5a0}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
 .dow{font-size:13px;color:var(--mute);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -91,8 +91,11 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:28px
 .group{margin-bottom:20px}
 .group h3{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;padding:6px 0}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{height:60px;margin:6px;border-radius:16px;border:0;background:none;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{height:60px;margin:6px;border-radius:16px;border:0;background:none;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+.shopadd{display:flex;gap:8px;margin-bottom:14px}.shopadd input{flex:1}
+.x{width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:20px;flex:none}
+.validate{width:100%;margin-top:16px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--b);background:#3a1f4a}
 dialog{border:1px solid var(--line);border-radius:24px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -148,7 +151,7 @@ body.locked{overflow:hidden}
   <div class="banner" id="banner" hidden></div>
   <section id="home" aria-label="Accueil">
     <div class="hello"><p id="today"></p><h2 id="hello">Bonjour</h2>
-      <div class="go"><button class="y" id="addTask">+ Ajouter une tâche</button><button class="p" id="goEv">+ Rendez-vous</button><button class="g" id="goRec">↻ Récurrente</button></div></div>
+      <div class="go"><button class="y" id="addTask">+ Ajouter une tâche</button><button class="p" id="goEv">+ Rendez-vous</button><button class="g" id="goRec">↻ Récurrente</button><button class="c" id="goShop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>Une idée courses ?</button></div></div>
     <div class="pushcard" id="pushCard" hidden></div>
     <div class="block"><h3>Prochains événements <a id="seeCal">Calendrier ›</a></h3><ul class="list" id="upcoming"></ul></div>
     <div class="block"><h3>Tâches à faire</h3><div id="taskGroups"></div></div>
@@ -175,13 +178,28 @@ body.locked{overflow:hidden}
     <p class="note" style="margin:0 0 14px">Les tâches qui reviennent, comme sortir les poubelles le lundi soir. Elles apparaissent toutes seules sur l’accueil le jour venu.</p>
     <ul class="list" id="recList"></ul>
   </section>
+
+  <section id="shop" aria-label="Courses" hidden>
+    <div class="head"><h2>Courses</h2><span class="note" id="shopCount"></span></div>
+    <form class="shopadd" id="shopForm"><input type="text" id="shopInput" placeholder="Lait, pain, lessive…" aria-label="Article à acheter" autocomplete="off" enterkeyhint="done"><button class="btn pri">Ajouter</button></form>
+    <ul class="list" id="shopList"></ul>
+    <div class="go"><button class="y validate" id="shopValidate" hidden>Valider les achats</button></div>
+  </section>
 </main>
 
 <nav class="tabs" role="tablist">
   <button role="tab" id="tabHome" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
   <button role="tab" id="tabCal" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
   <button role="tab" id="tabRec" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Récurrentes</button>
+  <button role="tab" id="tabShop" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>Courses</button>
 </nav>
+
+<dialog id="shopDlg"><form id="shopDlgForm" method="dialog">
+  <h2>Une idée courses ?</h2>
+  <label>Article<input type="text" id="shopIdea" placeholder="Ex. huile d’olive" autocomplete="off" enterkeyhint="done"></label>
+  <p class="status" id="shopAdded"></p>
+  <div class="acts"><button type="button" class="btn" data-close>Fermer</button><button class="btn pri">Ajouter à la liste</button></div>
+</form></dialog>
 
 <dialog id="evDlg"><form id="evForm" method="dialog">
   <h2 id="evH">Rendez-vous</h2>
@@ -260,7 +278,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const COLORS = {a: 'var(--a)', b: 'var(--b)', both: 'var(--both)'};
 
-const S = {me: null, members: {}, tasks: {}, recurring: {}, events: {}, imports: {}, activity: [],
+const S = {me: null, members: {}, tasks: {}, recurring: {}, shopping: {}, events: {}, imports: {}, activity: [],
   view: new Date(new Date().getFullYear(), new Date().getMonth(), 1), sel: ymd(new Date()), filter: 'all', loadedAt: Date.now()};
 
 /* ---------- Supabase ---------- */
@@ -631,15 +649,47 @@ function toast(msg, undo){
   clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 5000);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-const TABS = {home: 'accueil', cal: 'calendrier', rec: 'recurrentes'};
+const TABS = {home: 'accueil', cal: 'calendrier', rec: 'recurrentes', shop: 'courses'};
 function tab(which){
   for (const k in TABS) { $(k).hidden = k !== which; $('tab' + k[0].toUpperCase() + k.slice(1)).setAttribute('aria-selected', k === which); }
   try { history.replaceState(null, '', '#' + TABS[which]); } catch {}
   scrollTo(0, 0);
 }
-$('tabHome').onclick = () => tab('home'); $('tabCal').onclick = () => tab('cal'); $('tabRec').onclick = () => tab('rec');
+$('tabHome').onclick = () => tab('home'); $('tabCal').onclick = () => tab('cal'); $('tabRec').onclick = () => tab('rec'); $('tabShop').onclick = () => tab('shop');
 tab(Object.keys(TABS).find(k => '#' + TABS[k] === location.hash) || 'home');
-function renderAll(){ renderWho(); renderCal(); renderTasks(); renderBell(); }
+function renderAll(){ renderWho(); renderCal(); renderTasks(); renderShop(); renderBell(); }
+
+/* ---------- courses ---------- */
+function renderShop(){
+  const all = Object.entries(S.shopping).sort(([, a], [, b]) => (a.checked - b.checked) || (b.at - a.at));
+  const left = all.filter(([, x]) => !x.checked).length, got = all.length - left;
+  $('shopCount').textContent = all.length ? left + ' à acheter' : '';
+  $('shopList').innerHTML = all.length ? all.map(([id, x]) => `<li class="item${x.checked ? ' done' : ''}"><button class="chk" data-shop="${esc(id)}" aria-label="${x.checked ? 'Pas encore acheté' : 'Acheté'}">${CHECK}</button>
+    <div class="main" data-shop="${esc(id)}"><div class="t">${esc(x.title)}</div><div class="m">ajouté par ${esc(shortName(x.by))}</div></div>
+    <button class="x" data-shopdel="${esc(id)}" aria-label="Retirer">×</button></li>`).join('')
+    : '<li class="empty">La liste est vide. Ajoutez ce qui manque à la maison.</li>';
+  $('shopValidate').hidden = !got; $('shopValidate').textContent = 'Valider les achats (' + got + ')';
+}
+function addShop(title){
+  title = title.trim().slice(0, 80); if (!title) return false;
+  put('shopping', uid(), {title, by: S.me, checked: false, at: Date.now()}); return true;
+}
+$('shopForm').addEventListener('submit', e => { e.preventDefault(); if (addShop($('shopInput').value)) $('shopInput').value = ''; $('shopInput').focus(); });
+$('shopList').addEventListener('click', e => {
+  const d = e.target.closest('[data-shopdel]'), c = e.target.closest('[data-shop]');
+  if (d) { const id = d.dataset.shopdel, old = S.shopping[id]; del('shopping', id); toast('Article retiré', () => put('shopping', id, old)); }
+  else if (c) { const id = c.dataset.shop, x = S.shopping[id]; if (x) put('shopping', id, {...x, checked: !x.checked, checkedBy: S.me}); }
+});
+$('shopValidate').onclick = () => {
+  const done = Object.entries(S.shopping).filter(([, x]) => x.checked);
+  done.forEach(([id]) => del('shopping', id));
+  toast(done.length + (done.length > 1 ? ' articles retirés' : ' article retiré') + ' de la liste', () => done.forEach(([id, x]) => put('shopping', id, x)));
+};
+$('goShop').onclick = () => { $('shopIdea').value = ''; $('shopAdded').textContent = ''; $('shopDlg').showModal(); $('shopIdea').focus(); };
+$('shopDlgForm').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('shopIdea').value;
+  if (addShop(v)) { $('shopAdded').textContent = '« ' + v.trim() + ' » ajouté. Autre chose ?'; $('shopIdea').value = ''; $('shopIdea').focus(); }
+});
 
 /* ---------- push notifications (iPhone : app ajoutée à l'écran d'accueil, iOS 16.4+) ---------- */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -704,7 +754,7 @@ renderAll();
 async function loadAll(){
   const {data, error} = await sb.from('items').select('col,id,data').limit(5000);
   if (error) return toast('Chargement impossible : ' + error.message);
-  const fresh = {members: {}, tasks: {}, events: {}, imports: {}, recurring: {}}, act = [];
+  const fresh = {members: {}, tasks: {}, events: {}, imports: {}, recurring: {}, shopping: {}}, act = [];
   for (const r of data) { if (r.col === 'activity') { if (r.data.to?.includes(S.me)) act.push({id: r.id, ...r.data}); } else if (fresh[r.col]) fresh[r.col][r.id] = r.data; }
   Object.assign(S, fresh); S.activity = act.sort((a, b) => b.at - a.at);
   renderAll();
