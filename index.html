@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nous deux">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-64.png">
+<script src="js/config.js"></script>
+<title>Nous deux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#0b1630;--card:#13224a;--soft:#0f1d40;--line:#22366b;--hero:#0f2552;
+--ink:#f3f6ff;--mute:#9fb0d6;
+--a:#38c6e8;--b:#ff5c8a;--both:#a06bff;
+--pink:#e8336b;--yellow:#ffd43b;--grad:linear-gradient(90deg,#e0407e,#8b55f0)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+h1,h2,.block>h3{font-family:Fredoka,Nunito,sans-serif}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;flex:1}
+h2{font-size:22px;margin:0;font-weight:700}
+.who{display:flex;gap:6px;align-items:center}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none}
+.icon{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative}
+.icon svg{width:20px;height:20px}
+.badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--pink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:28px}
+.hello{padding:22px 20px;background:var(--hero);border:1px solid var(--line);border-radius:24px}
+.hello h2{font-size:clamp(32px,7vw,44px);line-height:1.05;letter-spacing:-.02em}
+.hello p{margin:0 0 8px;color:var(--mute);font-size:15px}.hello p::first-letter{text-transform:uppercase}
+.block{margin-top:26px}
+.block>h3{font-size:18px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.block>h3 a{margin-left:auto;font-size:14px;font-weight:700;color:var(--yellow);font-family:Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.when{width:58px;flex:none;text-align:center;line-height:1.15}
+.when b{display:block;font-size:20px}.when span{font-size:12px;color:var(--mute);text-transform:capitalize}
+.fab{position:fixed;right:max(16px,calc(50% - 364px));bottom:calc(76px + env(safe-area-inset-bottom));height:52px;padding:0 20px;border-radius:26px;border:0;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:6}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:500}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.head h2{flex:1}
+#cal>.head h2{flex-basis:100%}#cal>.head .month{flex:1}
+.btn{height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--pink);color:#fff;border-color:var(--pink)}
+.btn.sm{height:40px;padding:0 14px;font-size:14px;border-radius:20px}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.month{font-weight:600;min-width:9.5em;text-align:center;text-transform:capitalize}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.go button{height:52px;padding:0 22px;border-radius:26px;border:0;font-weight:800;font-size:16px;color:#fff;display:inline-flex;align-items:center;gap:8px}
+.go .y{background:var(--yellow);color:#2a2100}.go .p{background:var(--pink)}.go .g{background:var(--grad)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.dow{font-size:13px;color:var(--mute);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day{min-height:clamp(52px,10vw,88px);padding:6px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);text-align:left;display:flex;flex-direction:column;gap:4px}
+.day.out{color:var(--mute);background:var(--soft)}.dow{background:var(--soft)}
+.day .n{font-size:14px;font-weight:500;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.day.today .n{background:var(--pink);color:#fff;font-weight:800}
+.day.sel{box-shadow:inset 0 0 0 2px var(--yellow)}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.pill{display:none;font-size:12px;line-height:1.3;padding:1px 5px;border-radius:5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:700px){.day .dots{display:none}.pill{display:block}}
+.agenda{margin-top:18px}
+.agenda h3{font-size:16px;margin:0 0 8px}.agenda h3::first-letter{text-transform:uppercase}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.item .bar2{width:4px;align-self:stretch;border-radius:2px;flex:none}
+.item .main{flex:1;cursor:pointer}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item .m{font-size:13px;color:var(--mute)}
+.item.done .t{text-decoration:line-through;color:var(--mute)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid #3a5193;background:var(--soft);flex:none;display:grid;place-items:center;padding:0}
+.chk svg{width:16px;height:16px;opacity:0}
+.done .chk{background:var(--pink);border-color:var(--pink);color:#fff}.done .chk svg{opacity:1}
+.star{color:var(--yellow);font-weight:700}
+.empty{color:var(--mute);font-size:14px;padding:8px 2px}
+.assign{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.group{margin-bottom:20px}
+.group h3{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;padding:6px 0}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{height:60px;margin:6px;border-radius:16px;border:0;background:none;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-selected=true]{color:var(--b);background:#3a1f4a}
+dialog{border:1px solid var(--line);border-radius:24px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(3,8,22,.7)}
+dialog form,.dlg{padding:20px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{height:46px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg);font-size:16px;width:100%}
+textarea{height:80px;padding:10px 12px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts .del{margin-right:auto;color:var(--b);background:none}
+.check{display:flex;align-items:center;gap:10px;font-weight:500}
+.check input{width:20px;height:20px}
+.feed li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.feed .m{font-size:13px;color:var(--mute)}
+.feed .new{font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--yellow);color:#2a2100;font-weight:700;padding:12px 18px;border-radius:22px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline}
+.note{font-size:14px;color:var(--mute)}
+#login{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
+#login .box{width:min(420px,100%);display:grid;gap:14px}
+#login img{width:84px;height:84px;border-radius:22px}
+#login h2{font-size:40px;line-height:1.05}
+#lgErr{color:var(--b);font-weight:700;min-height:1.2em;margin:0}
+.linkbtn{background:none;border:0;color:var(--yellow);font-weight:700;height:44px}
+body.locked{overflow:hidden}
+.pushcard{background:var(--hero);border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-size:15px;margin-top:16px}
+.banner{background:var(--hero);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14px;grid-column:1/-1}
+.status{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.item,.chk{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Nous deux</h1>
+  <div class="who" id="who"></div>
+  <button class="icon" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
+  <button class="icon" id="settingsBtn" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+</div></header>
+
+<div id="login" hidden><form class="box" id="lgForm">
+  <img src="icons/icon-180.png" alt="">
+  <h2>Nous deux</h2>
+  <p class="note" style="margin:0">Votre organisation à deux : rendez-vous, planning et tâches de la maison. Pas de compte à créer : la première personne choisit le code du couple, l’autre entre le même code.</p>
+  <label>Votre prénom<input type="text" id="lgName" required autocomplete="given-name" placeholder="Rahim"></label>
+  <label>Code du couple<input type="password" id="lgCode" required minlength="6" autocomplete="off" placeholder="6 caractères minimum"></label>
+  <p id="lgErr" role="alert"></p>
+  <div class="go" style="margin:0"><button class="p" id="lgGo">Entrer</button></div>
+</form></div>
+
+<main>
+  <div class="banner" id="banner" hidden></div>
+  <section id="home" aria-label="Accueil">
+    <div class="hello"><p id="today"></p><h2 id="hello">Bonjour</h2>
+      <div class="go"><button class="y" id="addTask">+ Ajouter une tâche</button><button class="p" id="goEv">+ Rendez-vous</button><button class="g" id="goRec">↻ Récurrente</button></div></div>
+    <div class="pushcard" id="pushCard" hidden></div>
+    <div class="block"><h3>Prochains événements <a id="seeCal">Calendrier ›</a></h3><ul class="list" id="upcoming"></ul></div>
+    <div class="block"><h3>Tâches à faire</h3><div id="taskGroups"></div></div>
+    <details id="doneBox" class="block"><summary id="doneSum">Terminées</summary><ul class="list" id="doneList" style="margin-top:8px"></ul></details>
+  </section>
+
+  <section id="cal" aria-label="Calendrier" hidden>
+    <div class="head">
+      <h2>Calendrier</h2>
+      <button class="nav" id="prev" aria-label="Mois précédent">‹</button>
+      <span class="month" id="month"></span>
+      <button class="nav" id="next" aria-label="Mois suivant">›</button>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+    <div class="agenda">
+      <div class="head"><h3 id="selTitle" style="flex:1;margin:0"></h3><button class="btn sm" id="importBtn">Importer iPhone</button><button class="btn sm pri" id="addEv">+ Rendez-vous</button></div>
+      <ul class="list" id="agenda"></ul>
+    </div>
+  </section>
+
+  <section id="rec" aria-label="Tâches récurrentes" hidden>
+    <div class="head"><h2>Tâches récurrentes</h2><button class="btn sm pri" id="addRec">+ Nouvelle</button></div>
+    <p class="note" style="margin:0 0 14px">Les tâches qui reviennent, comme sortir les poubelles le lundi soir. Elles apparaissent toutes seules sur l’accueil le jour venu.</p>
+    <ul class="list" id="recList"></ul>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tabHome" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
+  <button role="tab" id="tabCal" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
+  <button role="tab" id="tabRec" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Récurrentes</button>
+</nav>
+
+<dialog id="evDlg"><form id="evForm" method="dialog">
+  <h2 id="evH">Rendez-vous</h2>
+  <label>Titre<input type="text" id="evTitle" required placeholder="Dentiste, dîner chez les parents…"></label>
+  <div class="row">
+    <label>Date<input type="date" id="evDate" required></label>
+    <label>Début<input type="time" id="evStart"></label>
+    <label>Fin<input type="time" id="evEnd"></label>
+  </div>
+  <label>Pour qui<select id="evWho"></select></label>
+  <label class="check"><input type="checkbox" id="evImp"> Rendez-vous important</label>
+  <label>Note<textarea id="evNote" placeholder="Adresse, choses à apporter…"></textarea></label>
+  <div class="acts"><button type="button" class="btn del" id="evDel">Supprimer</button><button type="button" class="btn" data-close>Annuler</button><button class="btn pri">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="taskDlg"><form id="taskForm" method="dialog">
+  <h2 id="taskH">Tâche</h2>
+  <label>Tâche<input type="text" id="tTitle" required placeholder="Passer l'aspirateur"></label>
+  <div class="row">
+    <label>Pour qui<select id="tWho"></select></label>
+    <label>Pour le<input type="date" id="tDue"></label>
+  </div>
+  <p class="note" style="margin:0">Une tâche qui revient ? Créez-la plutôt dans l’onglet Récurrentes.</p>
+  <div class="acts"><button type="button" class="btn del" id="tDel">Supprimer</button><button type="button" class="btn" data-close>Annuler</button><button class="btn pri">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="recDlg"><form id="recForm" method="dialog">
+  <h2 id="recH">Tâche récurrente</h2>
+  <label>Tâche<input type="text" id="rTitle" required placeholder="Sortir les poubelles"></label>
+  <div class="row">
+    <label>Pour qui<select id="rWho"></select></label>
+    <label>Fréquence<select id="rFreq"><option value="weekly">Chaque semaine</option><option value="biweekly">Toutes les 2 semaines</option><option value="monthly">Chaque mois</option><option value="daily">Chaque jour</option></select></label>
+  </div>
+  <div class="row">
+    <label id="rDayL">Jour<select id="rDay"></select></label>
+    <label>Moment<select id="rMoment"><option value="">Dans la journée</option><option value="matin">Le matin</option><option value="midi">Le midi</option><option value="soir">Le soir</option></select></label>
+  </div>
+  <div class="acts"><button type="button" class="btn del" id="rDel">Supprimer</button><button type="button" class="btn" data-close>Annuler</button><button class="btn pri">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="impDlg"><div class="dlg">
+  <h2>Importer mon calendrier iPhone</h2>
+  <p class="note" style="margin:0">Le plus simple : sur iPhone, ouvrez <b>Réglages › Apps › Calendrier › Comptes</b> et vérifiez que votre calendrier est dans iCloud. Puis sur icloud.com/calendar, touchez le calendrier › <b>Calendrier public</b> › copiez le lien. Collez ce lien dans Safari en remplaçant <b>webcal://</b> par <b>https://</b> : un fichier .ics se télécharge. Choisissez-le ici.</p>
+  <label>Fichier .ics<input type="file" id="icsFile" accept=".ics,text/calendar"></label>
+  <p class="note" style="margin:0">Importer de nouveau remplace votre import précédent. Vos événements apparaissent à votre couleur, visibles par vous deux.</p>
+  <p class="status" id="impStatus"></p>
+  <div class="acts"><button type="button" class="btn del" id="impClear">Retirer mon import</button><button type="button" class="btn" data-close>Fermer</button></div>
+</div></dialog>
+
+<dialog id="feedDlg"><div class="dlg">
+  <h2>Notifications</h2>
+  <ul class="list feed" id="feed"></ul>
+  <p class="note" style="margin:0" id="notifHint"></p>
+  <div class="acts"><button type="button" class="btn" id="notifPerm" hidden>Activer les alertes</button><button type="button" class="btn pri" data-close>Fermer</button></div>
+</div></dialog>
+
+<dialog id="meDlg"><form id="meForm" method="dialog">
+  <h2>Votre profil</h2>
+  <label>Votre prénom<input type="text" id="meName" required placeholder="Rahim"></label>
+  <label>Votre couleur<select id="meColor"><option value="a">Bleu canard</option><option value="b">Corail</option><option value="both">Violet</option></select></label>
+  <p class="note" style="margin:0">Pour que votre épouse vous rejoigne, envoyez-lui le lien de l’app et le code du couple.</p>
+  <div class="acts"><button type="button" class="btn del" id="logout">Se déconnecter</button><button class="btn pri">Enregistrer</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Annuler</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const COLORS = {a: 'var(--a)', b: 'var(--b)', both: 'var(--both)'};
+
+const S = {me: null, members: {}, tasks: {}, recurring: {}, events: {}, imports: {}, activity: [],
+  view: new Date(new Date().getFullYear(), new Date().getMonth(), 1), sel: ymd(new Date()), filter: 'all', loadedAt: Date.now()};
+
+/* ---------- Supabase ---------- */
+const CFG = window.ND_CONFIG || {};
+let sb = null;
+async function put(col, id, data){
+  S[col][id] = data; renderAll();
+  const {error} = await sb.from('items').upsert({col, id, data, updated_at: new Date().toISOString()});
+  if (error) toast('Enregistrement impossible : ' + error.message);
+}
+async function del(col, id){
+  delete S[col][id]; renderAll();
+  const {error} = await sb.from('items').delete().eq('col', col).eq('id', id);
+  if (error) toast('Suppression impossible');
+}
+async function notify(kind, task, to){
+  to = [...new Set(to.filter(x => x && x !== 'both' && x !== S.me))];
+  if (!to.length) return;
+  await sb.from('items').insert({col: 'activity', id: uid(), data: {kind, task: task.title, taskId: task.id, by: S.me, to, at: Date.now()}});
+}
+
+/* ---------- people ---------- */
+const memberIds = () => Object.keys(S.members).sort((x, y) => (S.members[x].joinedAt || 0) - (S.members[y].joinedAt || 0));
+const others = () => memberIds().filter(id => id !== S.me);
+const nameOf = id => id === 'both' ? 'Nous deux' : (S.members[id]?.name || 'Votre épouse');
+const colorOf = id => id === 'both' ? COLORS.both : COLORS[S.members[id]?.color] || COLORS.b;
+const shortName = id => id === S.me ? 'Moi' : nameOf(id);
+function whoOptions(sel){
+  const ids = [S.me, ...others()].filter(Boolean);
+  let o = ids.map(id => `<option value="${esc(id)}"${id === sel ? ' selected' : ''}>${esc(id === S.me ? 'Moi (' + nameOf(id) + ')' : nameOf(id))}</option>`).join('');
+  return o + `<option value="both"${sel === 'both' ? ' selected' : ''}>Nous deux</option>`;
+}
+function renderWho(){
+  $('who').innerHTML = memberIds().map(id => `<span class="av" style="background:${colorOf(id)}" title="${esc(nameOf(id))}">${esc((nameOf(id)[0] || '?').toUpperCase())}</span>`).join('');
+  const b = $('banner');
+  if (S.me && S.members[S.me] && !others().length) { b.hidden = false; b.innerHTML = 'Plus qu’une étape : envoyez le lien de l’app à votre épouse. Elle entre son prénom et le <b>code du couple</b>, et vous êtes reliés.'; }
+  else b.hidden = true;
+}
+
+/* ---------- ICS import ---------- */
+function icsDate(v, params){
+  if (!v) return null;
+  if (/^\d{8}$/.test(v)) return {d: new Date(+v.slice(0,4), +v.slice(4,6) - 1, +v.slice(6,8)), allDay: true};
+  const m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)/);
+  if (!m) return null;
+  const d = m[7] ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  return {d, allDay: false};
+}
+const loc = d => ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+function parseICS(text){
+  const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+  const out = []; let ev = null, depth = 0;
+  const unesc = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1');
+  for (const line of lines){
+    if (line === 'BEGIN:VEVENT') { ev = {x: []}; continue; }
+    if (line.startsWith('BEGIN:') && ev) { depth++; continue; }
+    if (line.startsWith('END:') && ev && depth) { depth--; continue; }
+    if (line === 'END:VEVENT') { if (ev?.s) out.push(ev); ev = null; continue; }
+    if (!ev || depth) continue;
+    const i = line.indexOf(':'); if (i < 0) continue;
+    const [name, ...ps] = line.slice(0, i).split(';'); const val = line.slice(i + 1);
+    const N = name.toUpperCase();
+    if (N === 'SUMMARY') ev.t = unesc(val).slice(0, 140);
+    else if (N === 'LOCATION') ev.l = unesc(val).slice(0, 140);
+    else if (N === 'RRULE') ev.r = val;
+    else if (N === 'STATUS' && val === 'CANCELLED') ev.cancel = true;
+    else if (N === 'RECURRENCE-ID') ev.rid = true;
+    else if (N === 'DTSTART') { const p = icsDate(val); if (p) { ev.s = p.allDay ? ymd(p.d) : loc(p.d); ev.a = p.allDay; } }
+    else if (N === 'DTEND') { const p = icsDate(val); if (p) ev.e = p.allDay ? ymd(addDays(p.d, -1)) : loc(p.d); }
+    else if (N === 'EXDATE') val.split(',').forEach(v => { const p = icsDate(v); if (p) ev.x.push(ymd(p.d)); });
+  }
+  return out.filter(e => !e.cancel).map(e => { const o = {s: e.s, a: !!e.a, t: e.t || 'Sans titre'}; if (e.e) o.e = e.e; if (e.l) o.l = e.l; if (e.r && !e.rid) o.r = e.r; if (e.x.length && e.r) o.x = e.x; return o; });
+}
+const startDate = e => e.a ? parseYmd(e.s) : new Date(e.s);
+function rruleOf(r){ const o = {}; r.split(';').forEach(p => { const [k, v] = p.split('='); o[k] = v; }); return o; }
+/* occurrences of an imported event between from and to (Date, inclusive days) */
+function expand(e, from, to){
+  const s0 = startDate(e); const res = [];
+  if (!e.r) { const end = e.e ? (e.a ? parseYmd(e.e) : new Date(e.e)) : s0; if (end >= from && s0 <= addDays(to, 1)) res.push(s0); return res; }
+  const R = rruleOf(e.r), iv = +(R.INTERVAL || 1), count = R.COUNT ? +R.COUNT : Infinity;
+  const until = R.UNTIL ? icsDate(R.UNTIL).d : null; const ex = new Set(e.x || []);
+  const days = ['SU','MO','TU','WE','TH','FR','SA'];
+  let n = 0, guard = 0;
+  const push = d => { if (until && d > addDays(until, 1)) return false; if (n >= count) return false; n++; if (d >= from && d <= addDays(to, 1) && !ex.has(ymd(d))) res.push(d); return d <= addDays(to, 1); };
+  if (R.FREQ === 'WEEKLY' && R.BYDAY) {
+    const by = R.BYDAY.split(',').map(x => days.indexOf(x.slice(-2))).filter(x => x >= 0).sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+    let wk = addDays(s0, -((s0.getDay() + 6) % 7));
+    while (guard++ < 3000) {
+      let go = true;
+      for (const dw of by) { const d = addDays(wk, (dw + 6) % 7); d.setHours(s0.getHours(), s0.getMinutes()); if (d < s0) continue; if (!push(d)) { go = false; break; } }
+      if (!go) break; wk = addDays(wk, 7 * iv);
+    }
+    return res;
+  }
+  let d = new Date(s0);
+  while (guard++ < 5000) {
+    if (!push(new Date(d))) break;
+    if (R.FREQ === 'DAILY') d = addDays(d, iv);
+    else if (R.FREQ === 'WEEKLY') d = addDays(d, 7 * iv);
+    else if (R.FREQ === 'MONTHLY') d.setMonth(d.getMonth() + iv);
+    else if (R.FREQ === 'YEARLY') d.setFullYear(d.getFullYear() + iv);
+    else break;
+  }
+  return res;
+}
+$('icsFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const st = $('impStatus'); st.textContent = 'Lecture du fichier…';
+  try {
+    const all = parseICS(await f.text());
+    const cutoff = addDays(new Date(), -60);
+    let list = all.filter(e => e.r || startDate(e) >= cutoff);
+    list.sort((x, y) => (x.s > y.s ? -1 : 1)); list = list.slice(0, 1500);
+    if (!list.length) { st.textContent = 'Aucun événement trouvé dans ce fichier.'; return; }
+    await put('imports', S.me, {events: list, name: f.name.slice(0, 80), at: Date.now(), owner: S.me});
+    st.textContent = list.length + ' événements importés.';
+    toast('Calendrier importé : ' + list.length + ' événements');
+  } catch (e) { st.textContent = 'Ce fichier n’a pas pu être lu.'; }
+  ev.target.value = '';
+});
+$('impClear').onclick = () => { if (S.imports[S.me]) { del('imports', S.me); $('impStatus').textContent = 'Import retiré.'; } };
+
+/* ---------- calendar ---------- */
+function eventsOn(from, to, all){
+  const map = {};
+  const add = (key, x) => (map[key] ||= []).push(x);
+  for (const [id, e] of Object.entries(S.events)) {
+    if (!e.date) continue; const d = parseYmd(e.date);
+    if (d >= from && d <= to) add(e.date, {kind: 'ev', id, title: e.title, time: e.start ? e.start + (e.end ? '–' + e.end : '') : 'Journée', who: e.who, imp: e.important, note: e.note, sort: e.start || '00:00'});
+  }
+  for (const [owner, imp] of Object.entries(S.imports)) {
+    for (const e of imp.events || []) for (const d of expand(e, from, to)) {
+      const t = e.a ? 'Journée' : pad(d.getHours()) + ':' + pad(d.getMinutes());
+      add(ymd(d), {kind: 'imp', title: e.t, time: t + (e.l ? ' · ' + e.l : ''), who: owner, sort: e.a ? '00:00' : t, ios: true});
+    }
+  }
+  for (const [id, t] of Object.entries(S.tasks)) {
+    if (!t.due || t.done) continue; const d = parseYmd(t.due);
+    if (d >= from && d <= to) add(t.due, {kind: 'task', id, title: t.title, time: 'Tâche', who: t.who, sort: '99'});
+  }
+  for (const [id, r] of Object.entries(S.recurring)) {
+    for (let d = new Date(from); d <= to; d = addDays(d, 1)) if (matches(r, d) && !(r.doneFor === ymd(d))) add(ymd(d), {kind: 'rec', id, title: r.title, time: 'Récurrente' + (MOM[r.moment] ? ' · ' + MOM[r.moment] : ''), who: r.who, sort: '98'});
+  }
+  const ok = x => all || S.filter === 'all' || x.who === S.filter || x.who === 'both';
+  for (const k in map) map[k] = map[k].filter(ok).sort((a, b) => a.sort.localeCompare(b.sort));
+  return map;
+}
+function renderCal(){
+  const v = S.view, first = addDays(v, -((v.getDay() + 6) % 7));
+  const last = addDays(first, 41);
+  $('month').textContent = v.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
+  const map = eventsOn(first, last), today = ymd(new Date());
+  let h = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(first, i), k = ymd(d), ev = map[k] || [];
+    const cls = ['day', d.getMonth() !== v.getMonth() && 'out', k === today && 'today', k === S.sel && 'sel'].filter(Boolean).join(' ');
+    h += `<button class="${cls}" data-day="${k}" aria-label="${d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})}${ev.length ? ', ' + ev.length + ' élément(s)' : ''}"><span class="n">${d.getDate()}</span>
+      <span class="dots">${ev.slice(0, 6).map(x => `<span class="dot" style="background:${colorOf(x.who)}"></span>`).join('')}</span>
+      ${ev.slice(0, 3).map(x => `<span class="pill" style="background:${colorOf(x.who)}">${esc(x.title)}</span>`).join('')}${ev.length > 3 ? `<span class="pill" style="background:var(--mute)">+${ev.length - 3}</span>` : ''}</button>`;
+  }
+  $('grid').innerHTML = h;
+  const sd = parseYmd(S.sel);
+  $('selTitle').textContent = sd.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+  const items = eventsOn(sd, sd)[S.sel] || [];
+  $('agenda').innerHTML = items.length ? items.map(x => `<li class="item"><span class="bar2" style="background:${colorOf(x.who)}"></span>
+    <div class="main" ${x.kind === 'ev' ? `data-ev="${esc(x.id)}"` : x.kind === 'task' ? `data-task="${esc(x.id)}"` : x.kind === 'rec' ? `data-rec="${esc(x.id)}"` : ''}><div class="t">${x.imp ? '<span class="star">! </span>' : ''}${esc(x.title)}</div>
+    <div class="m">${esc(x.time)} · ${esc(shortName(x.who))}${x.ios ? ' · iPhone' : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div></li>`).join('')
+    : '<li class="empty">Rien de prévu ce jour-là.</li>';
+  const fl = [['all', 'Tous', 'var(--mute)'], ...[S.me, ...others()].filter(Boolean).map(id => [id, shortName(id), colorOf(id)])];
+  $('filters').innerHTML = fl.map(([id, n, c]) => `<button class="chip" data-filter="${esc(id)}" aria-pressed="${S.filter === id}"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`).join('');
+}
+$('grid').onclick = e => { const b = e.target.closest('[data-day]'); if (b) { S.sel = b.dataset.day; const d = parseYmd(S.sel); if (d.getMonth() !== S.view.getMonth()) S.view = new Date(d.getFullYear(), d.getMonth(), 1); renderCal(); } };
+$('filters').onclick = e => { const b = e.target.closest('[data-filter]'); if (b) { S.filter = b.dataset.filter; renderCal(); } };
+$('prev').onclick = () => { S.view = new Date(S.view.getFullYear(), S.view.getMonth() - 1, 1); renderCal(); };
+$('next').onclick = () => { S.view = new Date(S.view.getFullYear(), S.view.getMonth() + 1, 1); renderCal(); };
+$('agenda').onclick = e => { const a = e.target.closest('[data-ev]'), t = e.target.closest('[data-task]'); if (a) openEv(a.dataset.ev); if (t) openTask(t.dataset.task); };
+
+/* ---------- events dialog ---------- */
+let editEv = null;
+function openEv(id){
+  editEv = id || null; const e = id ? S.events[id] : {date: S.sel, who: S.me};
+  $('evH').textContent = id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous';
+  $('evTitle').value = e.title || ''; $('evDate').value = e.date || S.sel; $('evStart').value = e.start || ''; $('evEnd').value = e.end || '';
+  $('evWho').innerHTML = whoOptions(e.who || S.me); $('evImp').checked = !!e.important; $('evNote').value = e.note || '';
+  $('evDel').hidden = !id; $('evDlg').showModal(); $('evTitle').focus();
+}
+$('addEv').onclick = () => openEv();
+$('evForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = editEv || uid(), old = S.events[id] || {};
+  put('events', id, {title: $('evTitle').value.trim().slice(0, 140), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value,
+    who: $('evWho').value, important: $('evImp').checked, note: $('evNote').value.trim().slice(0, 500), createdBy: old.createdBy || S.me, createdAt: old.createdAt || Date.now()});
+  S.sel = $('evDate').value; $('evDlg').close();
+});
+$('evDel').onclick = () => { const id = editEv, old = S.events[id]; del('events', id); $('evDlg').close(); toast('Rendez-vous supprimé', () => put('events', id, old)); };
+
+/* ---------- tasks ---------- */
+const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MOM = {matin: 'le matin', midi: 'le midi', soir: 'le soir'};
+const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+function dueLabel(due){
+  if (!due) return '';
+  const d = parseYmd(due), diff = Math.round((d - today0()) / 864e5);
+  if (diff < 0) return 'En retard (' + d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}) + ')';
+  if (diff === 0) return 'Aujourd’hui'; if (diff === 1) return 'Demain';
+  return d.toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
+}
+/* recurring tasks: {title, who, freq, day, moment, doneFor, doneBy, doneAt, createdBy, createdAt} */
+const dim = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+function anchorOf(r){ let d = new Date(r.createdAt || Date.now()); d.setHours(0,0,0,0); for (let i = 0; i < 7 && d.getDay() !== +r.day; i++) d = addDays(d, 1); return d; }
+function matches(r, d){
+  const c = new Date(r.createdAt || 0); c.setHours(0,0,0,0);
+  if (d < c) return false;
+  if (r.freq === 'daily') return true;
+  if (r.freq === 'monthly') return d.getDate() === Math.min(+r.day, dim(d));
+  if (d.getDay() !== +r.day) return false;
+  if (r.freq === 'biweekly') return Math.round((d - anchorOf(r)) / 864e5 / 7) % 2 === 0;
+  return true;
+}
+function lastOcc(r){ let d = today0(); for (let i = 0; i < 62; i++, d = addDays(d, -1)) if (matches(r, d)) return d; return null; }
+function nextOcc(r, from){ let d = from || today0(); for (let i = 0; i < 62; i++, d = addDays(d, 1)) if (matches(r, d)) return d; return null; }
+function recDue(r){ const o = lastOcc(r); return o && r.doneFor !== ymd(o) ? o : null; }
+function freqText(r){
+  const m = MOM[r.moment] ? ' · ' + MOM[r.moment] : '';
+  if (r.freq === 'daily') return 'Chaque jour' + m;
+  if (r.freq === 'monthly') return 'Chaque mois, le ' + (+r.day === 1 ? '1er' : r.day) + m;
+  return (r.freq === 'biweekly' ? 'Un ' + DAYS[r.day] + ' sur deux' : 'Chaque ' + DAYS[r.day]) + m;
+}
+function item(kind, id, title, meta, who, done){
+  return `<li class="item${done ? ' done' : ''}"><button class="chk" data-toggle="${kind}:${esc(id)}" aria-label="${done ? 'Marquer à faire' : 'Marquer terminée'}">${CHECK}</button>
+    <div class="main" data-${kind}="${esc(id)}"><div class="t">${esc(title)}${kind === 'rec' ? '<span class="tag">↻</span>' : ''}</div>${meta ? `<div class="m">${esc(meta)}</div>` : ''}</div>
+    <span class="dot" style="background:${colorOf(who)}" title="${esc(nameOf(who))}"></span></li>`;
+}
+function taskMeta(t){ return [dueLabel(t.due), t.done && t.doneBy ? 'fait par ' + shortName(t.doneBy) : '', t.createdBy && t.createdBy !== S.me && !t.done ? 'de ' + nameOf(t.createdBy) : ''].filter(Boolean).join(' · '); }
+function renderHome(){
+  $('hello').textContent = 'Bonjour ' + (S.members[S.me]?.name || '');
+  $('today').textContent = new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+  /* upcoming events */
+  const t0 = today0(), map = eventsOn(t0, addDays(t0, 30), true), up = [];
+  Object.keys(map).sort().forEach(k => map[k].forEach(x => { if (x.kind !== 'task' && x.kind !== 'rec') up.push({...x, day: k}); }));
+  $('upcoming').innerHTML = up.length ? up.slice(0, 5).map(x => { const d = parseYmd(x.day);
+    return `<li class="item"><div class="when"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('fr-FR', {weekday: 'short'}))}</span></div><span class="bar2" style="background:${colorOf(x.who)}"></span>
+    <div class="main" ${x.kind === 'ev' ? `data-ev="${esc(x.id)}"` : `data-day="${x.day}"`}><div class="t">${x.imp ? '<span class="star">! </span>' : ''}${esc(x.title)}</div><div class="m">${esc(x.time)} · ${esc(shortName(x.who))}</div></div></li>`; }).join('')
+    : '<li class="empty">Rien de prévu dans les 30 prochains jours.</li>';
+  /* tasks to do */
+  const open = Object.entries(S.tasks).filter(([, t]) => !t.done).sort(([, a], [, b]) => (a.due || '9999').localeCompare(b.due || '9999'));
+  const recs = Object.entries(S.recurring).map(([id, r]) => [id, r, recDue(r)]).filter(x => x[2]);
+  const known = id => id === 'both' || S.members[id];
+  const groups = [['both', 'Communes'], [S.me, nameOf(S.me)], ...others().map(id => [id, nameOf(id)])].filter(([id]) => id);
+  $('taskGroups').innerHTML = groups.map(([id, label]) => {
+    const mine = w => w === id || (id === S.me && !known(w));
+    const rows = recs.filter(([, r]) => mine(r.who)).map(([i, r, o]) => item('rec', i, r.title, (ymd(o) === ymd(today0()) ? 'Aujourd’hui' : 'En retard (' + DAYS[o.getDay()] + ')') + (MOM[r.moment] ? ' · ' + MOM[r.moment] : ''), r.who, false))
+      .concat(open.filter(([, t]) => mine(t.who)).map(([i, t]) => item('task', i, t.title, taskMeta(t), t.who, false)));
+    return `<div class="group"><h3><span class="dot" style="background:${colorOf(id)}"></span>${esc(label)} <span>${rows.length || ''}</span></h3>
+      <ul class="list">${rows.length ? rows.join('') : '<li class="empty">Rien à faire, profitez-en.</li>'}</ul></div>`;
+  }).join('');
+  /* done */
+  const doneRec = Object.entries(S.recurring).filter(([, r]) => { const o = lastOcc(r); return o && r.doneFor === ymd(o); }).map(([i, r]) => item('rec', i, r.title, 'fait par ' + shortName(r.doneBy), r.who, true));
+  const done = Object.entries(S.tasks).filter(([, t]) => t.done).sort(([, a], [, b]) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 30).map(([i, t]) => item('task', i, t.title, taskMeta(t), t.who, true));
+  $('doneSum').textContent = 'Terminées (' + (doneRec.length + done.length) + ')';
+  $('doneList').innerHTML = doneRec.concat(done).join('') || '<li class="empty">Aucune pour l’instant.</li>';
+}
+function renderRec(){
+  const list = Object.entries(S.recurring).sort(([, a], [, b]) => (a.createdAt || 0) - (b.createdAt || 0));
+  $('recList').innerHTML = list.length ? list.map(([id, r]) => { const due = recDue(r), n = nextOcc(r, addDays(today0(), due || r.doneFor === ymd(today0()) ? 1 : 0));
+    const when = due ? (ymd(due) === ymd(today0()) ? 'À faire aujourd’hui' : 'En retard') : n ? 'Prochaine fois : ' + n.toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'}) : '';
+    return `<li class="item"><span class="bar2" style="background:${colorOf(r.who)}"></span><div class="main" data-rec="${esc(id)}"><div class="t">${esc(r.title)}</div><div class="m">${esc(freqText(r))} · ${esc(shortName(r.who))}<br>${esc(when)}</div></div></li>`; }).join('')
+    : '<li class="empty">Aucune tâche récurrente. Ajoutez par exemple « Sortir les poubelles », chaque lundi, le soir.</li>';
+}
+function renderTasks(){ renderHome(); renderRec(); }
+function toggle(key){
+  const [kind, id] = key.split(':');
+  if (kind === 'rec') {
+    const r = S.recurring[id]; if (!r) return; const o = lastOcc(r); if (!o) return;
+    if (r.doneFor !== ymd(o)) { put('recurring', id, {...r, doneFor: ymd(o), doneBy: S.me, doneAt: Date.now()}); notify('done', {...r, id}, r.who === 'both' ? memberIds() : [r.who, r.createdBy]); toast('Bravo, c’est fait !', () => put('recurring', id, r)); }
+    else put('recurring', id, {...r, doneFor: '', doneBy: '', doneAt: 0});
+    return;
+  }
+  const t = S.tasks[id]; if (!t) return;
+  if (!t.done) {
+    put('tasks', id, {...t, done: true, doneBy: S.me, doneAt: Date.now()});
+    notify('done', {...t, id}, [t.createdBy, ...(t.who === 'both' ? memberIds() : [t.who])]);
+    toast('Bravo, c’est fait !', () => put('tasks', id, t));
+  } else put('tasks', id, {...t, done: false, doneBy: '', doneAt: 0});
+}
+function saveTask(col, id, data, old){
+  put(col, id, data);
+  if (!old || old.who !== data.who) notify('assign', {...data, id}, data.who === 'both' ? memberIds() : [data.who]);
+}
+document.querySelector('main').addEventListener('click', e => {
+  const c = e.target.closest('[data-toggle]'), t = e.target.closest('[data-task]'), r = e.target.closest('[data-rec]'), ev = e.target.closest('#upcoming [data-ev]'), dd = e.target.closest('#upcoming [data-day]');
+  if (c) toggle(c.dataset.toggle); else if (t && !t.closest('#agenda')) openTask(t.dataset.task); else if (r) openRec(r.dataset.rec);
+  else if (ev) openEv(ev.dataset.ev); else if (dd) { S.sel = dd.dataset.day; const d = parseYmd(S.sel); S.view = new Date(d.getFullYear(), d.getMonth(), 1); tab('cal'); renderCal(); }
+});
+$('seeCal').onclick = () => tab('cal');
+$('goEv').onclick = () => { S.sel = ymd(new Date()); openEv(); };
+$('goRec').onclick = () => openRec();
+let editTask = null;
+function openTask(id){
+  editTask = id || null; const t = id ? S.tasks[id] : {who: S.me};
+  $('taskH').textContent = id ? 'Modifier la tâche' : 'Nouvelle tâche';
+  $('tTitle').value = t.title || ''; $('tWho').innerHTML = whoOptions(t.who); $('tDue').value = t.due || '';
+  $('tDel').hidden = !id; $('taskDlg').showModal(); $('tTitle').focus();
+}
+$('addTask').onclick = () => openTask();
+$('taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = editTask || uid(), old = S.tasks[id];
+  saveTask('tasks', id, {...(old || {done: false, createdBy: S.me, createdAt: Date.now()}), title: $('tTitle').value.trim().slice(0, 140), who: $('tWho').value, due: $('tDue').value}, old);
+  $('taskDlg').close();
+});
+$('tDel').onclick = () => { const id = editTask, old = S.tasks[id]; del('tasks', id); $('taskDlg').close(); toast('Tâche supprimée', () => put('tasks', id, old)); };
+/* recurring dialog */
+let editRec = null;
+function dayOptions(freq, val){
+  if (freq === 'monthly') return Array.from({length: 31}, (_, i) => `<option value="${i + 1}"${+val === i + 1 ? ' selected' : ''}>Le ${i ? i + 1 : '1er'}</option>`).join('');
+  return [1,2,3,4,5,6,0].map(i => `<option value="${i}"${+val === i ? ' selected' : ''}>${DAYS[i][0].toUpperCase() + DAYS[i].slice(1)}</option>`).join('');
+}
+function syncDay(val){ const f = $('rFreq').value; $('rDayL').hidden = f === 'daily'; $('rDay').innerHTML = dayOptions(f, val); }
+$('rFreq').onchange = () => syncDay($('rFreq').value === 'monthly' ? new Date().getDate() : 1);
+function openRec(id){
+  editRec = id || null; const r = id ? S.recurring[id] : {who: 'both', freq: 'weekly', day: 1, moment: ''};
+  $('recH').textContent = id ? 'Modifier la tâche récurrente' : 'Nouvelle tâche récurrente';
+  $('rTitle').value = r.title || ''; $('rWho').innerHTML = whoOptions(r.who); $('rFreq').value = r.freq; syncDay(r.day); $('rMoment').value = r.moment || '';
+  $('rDel').hidden = !id; $('recDlg').showModal(); $('rTitle').focus();
+}
+$('addRec').onclick = () => openRec();
+$('recForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = editRec || uid(), old = S.recurring[id];
+  const data = {...(old || {doneFor: '', doneBy: '', doneAt: 0, createdBy: S.me, createdAt: Date.now()}), title: $('rTitle').value.trim().slice(0, 140), who: $('rWho').value, freq: $('rFreq').value, day: +$('rDay').value || 0, moment: $('rMoment').value};
+  if (old && (old.freq !== data.freq || old.day !== data.day)) data.createdAt = Math.min(old.createdAt || Date.now(), Date.now());
+  saveTask('recurring', id, data, old);
+  $('recDlg').close();
+});
+$('rDel').onclick = () => { const id = editRec, old = S.recurring[id]; del('recurring', id); $('recDlg').close(); toast('Tâche récurrente supprimée', () => put('recurring', id, old)); };
+
+/* ---------- notifications feed ---------- */
+function unread(){ const seen = S.members[S.me]?.lastSeen || 0; return S.activity.filter(a => a.at > seen); }
+function renderBell(){ const n = unread().length; $('badge').hidden = !n; $('badge').textContent = n > 9 ? '9+' : n; if (S.me) setBadge(n); }
+function actText(a){ return a.kind === 'done' ? `${nameOf(a.by)} a terminé « ${a.task} »` : `${nameOf(a.by)} vous a donné « ${a.task} »`; }
+function ago(t){ const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'à l’instant'; if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h'; return new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}); }
+$('bell').onclick = () => {
+  const seen = S.members[S.me]?.lastSeen || 0;
+  $('feed').innerHTML = S.activity.length ? S.activity.slice(0, 30).map(a => `<li><span class="av" style="background:${colorOf(a.by)}">${esc((nameOf(a.by)[0] || '?').toUpperCase())}</span><div><div class="${a.at > seen ? 'new' : ''}">${esc(actText(a))}</div><div class="m">${esc(ago(a.at))}</div></div></li>`).join('')
+    : '<li class="empty">Pas encore de notification. Vous en recevrez quand votre épouse vous donne une tâche ou termine une tâche que vous lui avez confiée.</li>';
+  $('notifPerm').hidden = !(pushOK() && Notification.permission === 'default' && (!isIOS || standalone()));
+  $('notifHint').textContent = pushOK() && Notification.permission === 'granted' ? 'Notifications activées sur ce téléphone, même écran verrouillé.' : 'Activez les notifications pour être prévenu même app fermée.';
+  $('feedDlg').showModal();
+  if (S.me && S.members[S.me]) put('members', S.me, {...S.members[S.me], lastSeen: Date.now()});
+};
+$('notifPerm').onclick = async () => { $('notifPerm').hidden = true; await enablePush(); };
+function alertNew(a){ toast(actText(a)); }
+
+/* ---------- profile ---------- */
+function openMe(){ if (!S.me) return; const m = S.members[S.me] || {}; $('meName').value = m.name || ''; $('meColor').value = m.color || (others().length && S.members[others()[0]].color === 'a' ? 'b' : 'a'); $('meDlg').showModal(); }
+$('settingsBtn').onclick = openMe;
+$('meForm').addEventListener('submit', e => {
+  e.preventDefault(); const old = S.members[S.me] || {joinedAt: Date.now(), lastSeen: Date.now()};
+  put('members', S.me, {...old, name: $('meName').value.trim().slice(0, 40), color: $('meColor').value}); $('meDlg').close();
+});
+
+/* ---------- misc UI ---------- */
+let tt;
+function toast(msg, undo){
+  $('toastMsg').textContent = msg; $('toastUndo').hidden = !undo; $('toast').hidden = false;
+  $('toastUndo').onclick = () => { undo(); $('toast').hidden = true; };
+  clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 5000);
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+const TABS = {home: 'accueil', cal: 'calendrier', rec: 'recurrentes'};
+function tab(which){
+  for (const k in TABS) { $(k).hidden = k !== which; $('tab' + k[0].toUpperCase() + k.slice(1)).setAttribute('aria-selected', k === which); }
+  try { history.replaceState(null, '', '#' + TABS[which]); } catch {}
+  scrollTo(0, 0);
+}
+$('tabHome').onclick = () => tab('home'); $('tabCal').onclick = () => tab('cal'); $('tabRec').onclick = () => tab('rec');
+tab(Object.keys(TABS).find(k => '#' + TABS[k] === location.hash) || 'home');
+function renderAll(){ renderWho(); renderCal(); renderTasks(); renderBell(); }
+
+/* ---------- push notifications (iPhone : app ajoutée à l'écran d'accueil, iOS 16.4+) ---------- */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('Service worker indisponible')), 8000))]);
+async function subscribePush(){
+  const reg = await swReady();
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const r = await fetch(CFG.url + '/functions/v1/nd-push?key=1', {headers: {apikey: CFG.key}});
+    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u((await r.json()).key)});
+  }
+  const j = sub.toJSON();
+  const {error} = await sb.rpc('save_push', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth});
+  if (error) throw error;
+}
+function renderPush(){
+  const c = $('pushCard'); let html = '';
+  if (isIOS && !standalone()) html = '<b>Pour recevoir les notifications</b> : touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>, et ouvrez Nous deux depuis son icône.';
+  else if (!pushOK()) html = '';
+  else if (Notification.permission === 'denied') html = 'Notifications bloquées. Autorisez-les dans <b>Réglages › Notifications › Nous deux</b>.';
+  else if (Notification.permission === 'default') html = '<b>Soyez prévenu</b> quand l’autre vous donne une tâche ou en termine une, même téléphone verrouillé.<div class="go" style="margin-top:12px"><button class="y" id="pushOn">Activer les notifications</button></div>';
+  c.hidden = !html; c.innerHTML = html;
+  const b = $('pushOn'); if (b) b.onclick = enablePush;
+}
+async function enablePush(){
+  try {
+    const p = await Notification.requestPermission();
+    if (p === 'granted') { await subscribePush(); toast('Notifications activées'); }
+  } catch (e) { toast('Activation impossible : ' + (e.message || e)); }
+  renderPush();
+}
+async function pushOff(){
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = await reg?.pushManager.getSubscription();
+    if (sub) { await sb.rpc('remove_push', {p_endpoint: sub.endpoint}); await sub.unsubscribe(); } } catch {}
+}
+function setBadge(n){ try { if (n) navigator.setAppBadge?.(n); else navigator.clearAppBadge?.(); } catch {} }
+
+/* ---------- login : code du couple + prénom, sans compte ---------- */
+function showLogin(){ $('login').hidden = false; document.body.classList.add('locked'); }
+$('lgForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('lgErr'); $('lgGo').disabled = true; err.textContent = '';
+  try {
+    const r = await fetch(CFG.url + '/functions/v1/nd-join', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CFG.key},
+      body: JSON.stringify({code: $('lgCode').value, name: $('lgName').value})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Connexion impossible');
+    const {data, error} = await sb.auth.signInWithPassword({email: j.email, password: j.password});
+    if (error) throw error;
+    $('login').hidden = true; document.body.classList.remove('locked'); $('lgCode').value = '';
+    start(data.user);
+  } catch (x) { err.textContent = x.message; }
+  $('lgGo').disabled = false;
+});
+$('logout').onclick = async () => { await pushOff(); await sb.auth.signOut(); location.reload(); };
+
+/* ---------- boot ---------- */
+renderAll();
+async function loadAll(){
+  const {data, error} = await sb.from('items').select('col,id,data').limit(5000);
+  if (error) return toast('Chargement impossible : ' + error.message);
+  const fresh = {members: {}, tasks: {}, events: {}, imports: {}, recurring: {}}, act = [];
+  for (const r of data) { if (r.col === 'activity') { if (r.data.to?.includes(S.me)) act.push({id: r.id, ...r.data}); } else if (fresh[r.col]) fresh[r.col][r.id] = r.data; }
+  Object.assign(S, fresh); S.activity = act.sort((a, b) => b.at - a.at);
+  renderAll();
+}
+async function start(user){
+  S.me = user.id;
+  await loadAll();
+  if (!S.members[S.me]) { const name = user.user_metadata?.name || ''; if (name) put('members', S.me, {name, color: memberIds().some(id => S.members[id].color === 'a') ? 'b' : 'a', joinedAt: Date.now(), lastSeen: Date.now()}); else firstRun(''); }
+  sb.channel('items').on('postgres_changes', {event: '*', schema: 'public', table: 'items'}, p => {
+    if (p.eventType === 'DELETE') { const o = p.old; if (S[o.col] && o.col !== 'activity') delete S[o.col][o.id]; }
+    else { const r = p.new;
+      if (r.col === 'activity') { if (r.data.to?.includes(S.me) && !S.activity.some(a => a.id === r.id)) { const a = {id: r.id, ...r.data}; S.activity.unshift(a); alertNew(a); } }
+      else if (S[r.col] && r.col !== 'activity') S[r.col][r.id] = r.data; }
+    renderAll();
+  }).subscribe();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAll(); });
+  renderPush();
+  if (pushOK() && Notification.permission === 'granted') subscribePush().catch(() => {});
+  /* tidy: notifications older than 60 days */
+  sb.from('items').delete().eq('col', 'activity').lt('updated_at', new Date(Date.now() - 60 * 864e5).toISOString()).then(() => {});
+}
+function firstRun(name){
+  $('meName').value = name;
+  $('meColor').value = memberIds().some(id => S.members[id].color === 'a') ? 'b' : 'a';
+  $('meDlg').showModal();
+}
+(async () => {
+  if (!CFG.url) return toast('Configuration manquante (js/config.js)');
+  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
+  sb = createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
+  const {data: {session}} = await sb.auth.getSession();
+  if (session) start(session.user); else showLogin();
+})();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'open') tab('home'); });
+}
+}
+</script>
+</body>
+</html>
