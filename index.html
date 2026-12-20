@@ -788,8 +788,25 @@ function firstRun(name){
   const {data: {session}} = await sb.auth.getSession();
   if (session) start(session.user); else showLogin();
 })();
+/* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
+const APP_VERSION = '3';
+let swReg = null;
+async function checkUpdate(){
+  try {
+    swReg?.update().catch(() => {});
+    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
+    const v = (await r.json()).v;
+    if (v && v !== APP_VERSION) {
+      if (document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea')) { setTimeout(checkUpdate, 15000); return; }
+      location.reload();
+    }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+setInterval(checkUpdate, 5 * 60 * 1000);
+setTimeout(checkUpdate, 3000);
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => (swReg = r)).catch(() => {});
   navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'open') tab('home'); });
 }
 }

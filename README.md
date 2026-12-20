@@ -10,3 +10,5 @@ tâches ménagères et tâches récurrentes, import du calendrier iPhone (.ics),
 
 En ligne sur GitHub Pages : https://omegarahim.github.io/nous-deux/
 Sur iPhone : ouvrir le lien dans Safari → Partager → « Sur l'écran d'accueil », puis ouvrir l'app depuis l'icône et activer les notifications.
+
+Mise à jour : à chaque modification, augmenter le même numéro dans `version.json` et `APP_VERSION` (index.html) ; l'app se recharge seule.
