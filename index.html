@@ -34,7 +34,7 @@
 :root[data-mode=dark] :is(.hello,.pushcard,.banner){color:#3b3049;border-color:transparent}
 :root[data-mode=dark] .hello p{color:#7b6f86}
 :root[data-mode=dark] .pushcard b,:root[data-mode=dark] .banner b{color:#3b3049}
-.btn,.icon,.nav,.chip,.item,.hello,.pushcard,.banner,.grid,.go button{box-shadow:var(--sh)}
+.btn,.icon,.nav,.chip,.item,.hello,.pushcard,.banner,.go button{box-shadow:var(--sh)}
 input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{box-shadow:inset 0 1px 2px rgba(59,48,73,.06)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:15px}
 .switch input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--fog);position:relative;margin:0;cursor:pointer;flex:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
@@ -74,7 +74,8 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:28px
 .tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:500}
 .head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .head h2{flex:1}
-#cal>.head h2{flex-basis:100%}#cal>.head .month{flex:1}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mname{flex:1;font-size:30px;line-height:1.1;text-transform:capitalize}.mname small{font-size:17px;color:var(--mute);font-weight:600}.calhead .nav{width:40px;height:40px}
+#cal .filters{margin-bottom:6px}#cal .chip{height:32px;font-size:13px;padding:0 11px}
 .btn{height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .btn.pri{background:var(--pribg);color:var(--prifg);border-color:var(--pribg)}
 .btn.sm{height:40px;padding:0 14px;font-size:14px;border-radius:20px}
@@ -87,23 +88,25 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:28px
 .go button{height:52px;padding:0 22px;border-radius:26px;border:0;font-weight:800;font-size:16px;color:var(--onp);display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(59,48,73,.10)}
 .go .y{background:var(--pear)}.go .p{background:var(--breeze)}.go .g{background:var(--fog)}.go .c{background:#fff;border:2px solid var(--marsh)}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
-.grid{border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.grid{background:none}
 .dows,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.wk{grid-template-rows:30px repeat(3,19px) 16px;row-gap:2px;padding-bottom:3px;position:relative}
-.dow{font-size:13px;color:var(--mute);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
-.day{grid-row:1/-1;margin-bottom:-3px;padding:3px 4px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);text-align:left;display:flex;flex-direction:column;align-items:flex-start}
-.day.out{color:var(--mute);background:var(--soft)}
-.day .n{font-size:14px;font-weight:600;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.dows{border-bottom:1px solid var(--line);padding-bottom:4px}
+.dow{font-size:12px;font-weight:700;color:var(--mute);text-align:center}
+.wk{grid-template-rows:28px repeat(2,17px) 13px;row-gap:2px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.day{grid-row:1/-1;margin-bottom:-4px;padding:3px 0 0;border:0;background:none;display:flex;flex-direction:column;align-items:center}
+.day.empty{pointer-events:none}
+.day.we .n{color:var(--mute)}
+.day .n{font-size:16px;font-weight:700;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.day.sel .n{background:var(--ink);color:var(--bg)}
 .day.today .n{background:var(--deep);color:var(--ondeep);font-weight:800}
-.day.sel{box-shadow:inset 0 0 0 2px var(--deep);background:var(--tabon)}
-.bar{z-index:1;pointer-events:none;margin:0 2px;height:19px;line-height:19px;border-radius:6px;padding:0 4px 0 2px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px;
+.bar{z-index:1;pointer-events:none;margin:0 1px;height:17px;line-height:17px;border-radius:5px;padding:0 3px 0 2px;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px;
   background:color-mix(in srgb,var(--c) 22%,var(--card));color:color-mix(in srgb,var(--c) 72%,#000)}
 :root[data-mode=dark] .bar{background:color-mix(in srgb,var(--c) 32%,var(--card));color:color-mix(in srgb,var(--c) 55%,#fff)}
 .bar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.bar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .bar.todo{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
-.bdg{min-width:14px;height:14px;padding:0 3px;border-radius:7px;font-size:8.5px;line-height:14px;font-weight:800;color:#fff;text-align:center;flex:none;overflow:hidden}
+.bdg{min-width:13px;height:13px;padding:0 2px;border-radius:7px;font-size:8px;line-height:13px;font-weight:800;color:#fff;text-align:center;flex:none;overflow:hidden}
 .bdg.big{min-width:24px;height:24px;line-height:24px;border-radius:12px;font-size:12px}
-.more{grid-row:5;z-index:1;pointer-events:none;font-size:11px;font-weight:700;color:var(--mute);padding-left:6px;line-height:16px}
+.more{grid-row:4;text-align:center;padding-left:0;z-index:1;pointer-events:none;font-size:11px;font-weight:700;color:var(--mute);line-height:13px}
 .agenda{margin-top:18px}
 .agenda h3{font-size:16px;margin:0 0 8px}.agenda h3::first-letter{text-transform:uppercase}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -191,10 +194,9 @@ body.locked{overflow:hidden}
   </section>
 
   <section id="cal" aria-label="Calendrier" hidden>
-    <div class="head">
-      <h2>Calendrier</h2>
+    <div class="calhead">
+      <h2 class="mname"><span id="month"></span> <small id="year"></small></h2>
       <button class="nav" id="prev" aria-label="Mois précédent">‹</button>
-      <span class="month" id="month"></span>
       <button class="nav" id="next" aria-label="Mois suivant">›</button>
     </div>
     <div class="filters" id="filters"></div>
@@ -534,14 +536,16 @@ function eventsOn(from, to, all){
 const initial = id => id === 'both' ? (memberIds().map(m => (nameOf(m)[0] || '').toUpperCase()).join('') || '♥') : (nameOf(id)[0] || '?').toUpperCase();
 function renderCal(){
   const v = S.view, first = addDays(v, -((v.getDay() + 6) % 7)), last = addDays(first, 41);
-  $('month').textContent = v.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
-  const all = spans(first, last), today = ymd(new Date()), LANES = 3;
-  let h = '<div class="dows">' + ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="dow">${d}</div>`).join('') + '</div>';
-  for (let w = 0; w < 6; w++) {
+  $('month').textContent = v.toLocaleDateString('fr-FR', {month: 'long'}); $('year').textContent = v.getFullYear();
+  const nW = Math.ceil((((v.getDay() + 6) % 7) + new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate()) / 7);
+  const mEnd = new Date(v.getFullYear(), v.getMonth() + 1, 0), all = spans(v, mEnd), today = ymd(new Date()), LANES = 2;
+  let h = '<div class="dows">' + ['L','M','M','J','V','S','D'].map(d => `<div class="dow">${d}</div>`).join('') + '</div>';
+  for (let w = 0; w < nW; w++) {
     const ws = addDays(first, 7 * w), we = addDays(ws, 6);
-    const segs = all.filter(x => x.s <= we && x.e >= ws).map(x => {
-      const c0 = Math.max(0, Math.round((x.s - ws) / 864e5)), c1 = Math.min(6, Math.round((x.e - ws) / 864e5));
-      return {...x, c0, c1, cutL: x.s < ws, cutR: x.e > we};
+    const lo = ws < v ? v : ws, hi = we > mEnd ? mEnd : we;
+    const segs = all.filter(x => x.s <= hi && x.e >= lo).map(x => {
+      const a = x.s < lo ? lo : x.s, b = x.e > hi ? hi : x.e;
+      return {...x, c0: Math.round((a - ws) / 864e5), c1: Math.round((b - ws) / 864e5), cutL: x.s < lo, cutR: x.e > hi};
     }).sort((a, b) => a.c0 - b.c0 || (b.c1 - b.c0) - (a.c1 - a.c0) || (a.kind === 'task' || a.kind === 'rec') - (b.kind === 'task' || b.kind === 'rec') || a.sort.localeCompare(b.sort));
     const lanes = [], more = Array(7).fill(0); let bars = '';
     for (const g of segs) {
@@ -554,7 +558,8 @@ function renderCal(){
     let cells = '';
     for (let i = 0; i < 7; i++) {
       const d = addDays(ws, i), k = ymd(d);
-      const cls = ['day', d.getMonth() !== v.getMonth() && 'out', k === today && 'today', k === S.sel && 'sel'].filter(Boolean).join(' ');
+      if (d.getMonth() !== v.getMonth()) { cells += `<div class="day empty" style="grid-column:${i + 1}"></div>`; continue; }
+      const cls = ['day', i > 4 && 'we', k === today && 'today', k === S.sel && 'sel'].filter(Boolean).join(' ');
       cells += `<button class="${cls}" style="grid-column:${i + 1}" data-day="${k}" aria-label="${d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})}"><span class="n">${d.getDate()}</span></button>`
         + (more[i] ? `<div class="more" style="grid-column:${i + 1}">+${more[i]}</div>` : '');
     }
@@ -920,7 +925,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '11';
+const APP_VERSION = '12';
 let swReg = null;
 async function checkUpdate(){
   try {
