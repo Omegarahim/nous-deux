@@ -265,14 +265,20 @@ body.locked{overflow:hidden}
   <div class="acts"><button type="button" class="btn del" id="rDel">Supprimer</button><button type="button" class="btn" data-close>Annuler</button><button class="btn pri">Enregistrer</button></div>
 </form></dialog>
 
-<dialog id="impDlg"><div class="dlg">
+<dialog id="impDlg"><form class="dlg" id="impForm">
   <h2>Importer mon calendrier iPhone</h2>
-  <p class="note" style="margin:0">Le plus simple : sur iPhone, ouvrez <b>Réglages › Apps › Calendrier › Comptes</b> et vérifiez que votre calendrier est dans iCloud. Puis sur icloud.com/calendar, touchez le calendrier › <b>Calendrier public</b> › copiez le lien. Collez ce lien dans Safari en remplaçant <b>webcal://</b> par <b>https://</b> : un fichier .ics se télécharge. Choisissez-le ici.</p>
-  <label>Fichier .ics<input type="file" id="icsFile" accept=".ics,text/calendar"></label>
-  <p class="note" style="margin:0">Importer de nouveau remplace votre import précédent. Vos événements apparaissent à votre couleur, visibles par vous deux.</p>
+  <ol class="note" style="margin:0;padding-left:20px">
+    <li>Ouvrez l’app <b>Calendrier</b> de l’iPhone, touchez <b>Calendriers</b> en bas.</li>
+    <li>Touchez le <b>ⓘ</b> à droite de votre calendrier iCloud.</li>
+    <li>Activez <b>Calendrier public</b>, puis <b>Partager le lien › Copier</b>.</li>
+    <li>Collez le lien ici.</li>
+  </ol>
+  <label>Lien du calendrier<input type="text" id="icsUrl" placeholder="webcal://p…-caldav.icloud.com/published/…" autocomplete="off" inputmode="url"></label>
+  <p class="note" style="margin:0">Votre planning se met ensuite à jour tout seul à chaque ouverture de l’app. Vos événements apparaissent à votre couleur, visibles par vous deux.</p>
+  <details><summary>Ou choisir un fichier .ics</summary><input type="file" id="icsFile" accept=".ics,text/calendar" style="margin-top:8px"></details>
   <p class="status" id="impStatus"></p>
-  <div class="acts"><button type="button" class="btn del" id="impClear">Retirer mon import</button><button type="button" class="btn" data-close>Fermer</button></div>
-</div></dialog>
+  <div class="acts"><button type="button" class="btn del" id="impClear">Retirer mon import</button><button type="button" class="btn" data-close>Fermer</button><button class="btn pri" id="impGo">Importer</button></div>
+</form></dialog>
 
 <dialog id="feedDlg"><div class="dlg">
   <h2>Notifications</h2>
@@ -410,22 +416,56 @@ function expand(e, from, to){
   }
   return res;
 }
+function toList(text){
+  const cutoff = addDays(new Date(), -60);
+  let list = parseICS(text).filter(e => e.r || startDate(e) >= cutoff);
+  list.sort((x, y) => (x.s > y.s ? -1 : 1)); return list.slice(0, 1500);
+}
+async function fetchIcs(url){
+  const {data, error} = await sb.functions.invoke('nd-ics', {body: {url}});
+  if (error) { let m = 'Import impossible'; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
+  return data.ics;
+}
+async function importUrl(url, quiet){
+  const list = toList(await fetchIcs(url));
+  await put('imports', S.me, {events: list, url, name: 'iCloud', at: Date.now(), owner: S.me});
+  if (!quiet) toast('Calendrier importé : ' + list.length + ' événements');
+  return list.length;
+}
+/* synchro automatique : à l'ouverture, si le dernier import par lien date de plus de 30 min */
+async function syncIcs(){
+  const imp = S.imports[S.me];
+  if (imp?.url && Date.now() - (imp.at || 0) > 30 * 60 * 1000) { try { await importUrl(imp.url, true); } catch {} }
+}
+$('importBtn').onclick = () => {
+  const imp = S.imports[S.me];
+  $('icsUrl').value = imp?.url || '';
+  $('impStatus').textContent = imp ? (imp.events?.length || 0) + ' événements importés, mis à jour ' + ago(imp.at) + '.' : '';
+  $('impClear').hidden = !imp;
+  $('impDlg').showModal();
+};
+$('impForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('icsUrl').value.trim(), st = $('impStatus');
+  if (!url) { st.textContent = 'Collez d’abord le lien de votre calendrier.'; return; }
+  $('impGo').disabled = true; st.textContent = 'Import en cours…';
+  try { const n = await importUrl(url); st.textContent = n + ' événements importés. Synchro automatique activée.'; $('impClear').hidden = false; }
+  catch (x) { st.textContent = x.message; }
+  $('impGo').disabled = false;
+});
 $('icsFile').addEventListener('change', async ev => {
   const f = ev.target.files[0]; if (!f) return;
   const st = $('impStatus'); st.textContent = 'Lecture du fichier…';
   try {
-    const all = parseICS(await f.text());
-    const cutoff = addDays(new Date(), -60);
-    let list = all.filter(e => e.r || startDate(e) >= cutoff);
-    list.sort((x, y) => (x.s > y.s ? -1 : 1)); list = list.slice(0, 1500);
+    const list = toList(await f.text());
     if (!list.length) { st.textContent = 'Aucun événement trouvé dans ce fichier.'; return; }
     await put('imports', S.me, {events: list, name: f.name.slice(0, 80), at: Date.now(), owner: S.me});
-    st.textContent = list.length + ' événements importés.';
+    st.textContent = list.length + ' événements importés.'; $('impClear').hidden = false;
     toast('Calendrier importé : ' + list.length + ' événements');
   } catch (e) { st.textContent = 'Ce fichier n’a pas pu être lu.'; }
   ev.target.value = '';
 });
-$('impClear').onclick = () => { if (S.imports[S.me]) { del('imports', S.me); $('impStatus').textContent = 'Import retiré.'; } };
+$('impClear').onclick = () => { if (S.imports[S.me]) { del('imports', S.me); $('impStatus').textContent = 'Import retiré.'; $('icsUrl').value = ''; $('impClear').hidden = true; } };
 
 /* ---------- calendar ---------- */
 function eventsOn(from, to, all){
@@ -806,6 +846,7 @@ async function start(user){
   }).subscribe();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAll(); });
   renderPush();
+  syncIcs();
   if (pushOK() && Notification.permission === 'granted') subscribePush().catch(() => {});
   /* tidy: notifications older than 60 days */
   sb.from('items').delete().eq('col', 'activity').lt('updated_at', new Date(Date.now() - 60 * 864e5).toISOString()).then(() => {});
@@ -823,7 +864,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '8';
+const APP_VERSION = '9';
 let swReg = null;
 async function checkUpdate(){
   try {
