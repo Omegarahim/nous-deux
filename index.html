@@ -87,16 +87,23 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:28px
 .go button{height:52px;padding:0 22px;border-radius:26px;border:0;font-weight:800;font-size:16px;color:var(--onp);display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(59,48,73,.10)}
 .go .y{background:var(--pear)}.go .p{background:var(--breeze)}.go .g{background:var(--fog)}.go .c{background:#fff;border:2px solid var(--marsh)}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
-.dow{font-size:13px;color:var(--mute);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.day{min-height:clamp(52px,10vw,88px);padding:6px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);text-align:left;display:flex;flex-direction:column;gap:4px}
-.day.out{color:var(--mute);background:var(--soft)}.dow{background:var(--soft)}
-.day .n{font-size:14px;font-weight:500;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.grid{border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.dows,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk{grid-template-rows:30px repeat(3,19px) 16px;row-gap:2px;padding-bottom:3px;position:relative}
+.dow{font-size:13px;color:var(--mute);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
+.day{grid-row:1/-1;margin-bottom:-3px;padding:3px 4px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.day.out{color:var(--mute);background:var(--soft)}
+.day .n{font-size:14px;font-weight:600;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
 .day.today .n{background:var(--deep);color:var(--ondeep);font-weight:800}
 .day.sel{box-shadow:inset 0 0 0 2px var(--deep);background:var(--tabon)}
-.dots{display:flex;flex-wrap:wrap;gap:3px}
-.pill{display:none;font-size:12px;line-height:1.3;padding:1px 5px;border-radius:5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:700px){.day .dots{display:none}.pill{display:block}}
+.bar{z-index:1;pointer-events:none;margin:0 2px;height:19px;line-height:19px;border-radius:6px;padding:0 4px 0 2px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px;
+  background:color-mix(in srgb,var(--c) 22%,var(--card));color:color-mix(in srgb,var(--c) 72%,#000)}
+:root[data-mode=dark] .bar{background:color-mix(in srgb,var(--c) 32%,var(--card));color:color-mix(in srgb,var(--c) 55%,#fff)}
+.bar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.bar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.bar.todo{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+.bdg{min-width:14px;height:14px;padding:0 3px;border-radius:7px;font-size:8.5px;line-height:14px;font-weight:800;color:#fff;text-align:center;flex:none;overflow:hidden}
+.bdg.big{min-width:24px;height:24px;line-height:24px;border-radius:12px;font-size:12px}
+.more{grid-row:5;z-index:1;pointer-events:none;font-size:11px;font-weight:700;color:var(--mute);padding-left:6px;line-height:16px}
 .agenda{margin-top:18px}
 .agenda h3{font-size:16px;margin:0 0 8px}.agenda h3::first-letter{text-transform:uppercase}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -362,13 +369,14 @@ function icsDate(v, params){
 const loc = d => ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 function parseICS(text){
   const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
-  const out = []; let ev = null, depth = 0; parseICS.calName = '';
+  const out = []; let ev = null, depth = 0; parseICS.calName = ''; parseICS.calColor = '';
   const unesc = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1');
   for (const line of lines){
     if (line === 'BEGIN:VEVENT') { ev = {x: []}; continue; }
     if (line.startsWith('BEGIN:') && ev) { depth++; continue; }
     if (line.startsWith('END:') && ev && depth) { depth--; continue; }
     if (line === 'END:VEVENT') { if (ev?.s) out.push(ev); ev = null; continue; }
+    if (!ev && /^X-APPLE-CALENDAR-COLOR:/i.test(line)) { const c = line.split(':')[1].trim().slice(0, 7); if (/^#[0-9a-f]{6}$/i.test(c)) parseICS.calColor = c; continue; }
     if (!ev && /^X-WR-CALNAME:/i.test(line)) { parseICS.calName = line.slice(13).trim().slice(0, 40); continue; }
     if (!ev || depth) continue;
     const i = line.indexOf(':'); if (i < 0) continue;
@@ -432,13 +440,13 @@ function feedKey(url){ let h = 0; for (const c of url) h = (h * 31 + c.charCodeA
 async function importUrl(url, quiet, key){
   const list = toList(await fetchIcs(url)), name = parseICS.calName;
   key = key || feedKey(url.replace(/^webcals?:/i, 'https:'));
-  await put('imports', key, {events: list, url, name: name || S.imports[key]?.name || 'Calendrier', at: Date.now(), owner: S.me});
+  await put('imports', key, {events: list, url, name: name || S.imports[key]?.name || 'Calendrier', color: parseICS.calColor || S.imports[key]?.color || '', at: Date.now(), owner: S.me});
   if (!quiet) toast('« ' + (name || 'Calendrier') + ' » importé : ' + list.length + ' événements');
   return name || 'Calendrier';
 }
 /* synchro automatique : à l'ouverture, chaque calendrier lié plus vieux que 30 min */
 async function syncIcs(){
-  for (const [k, v] of myFeeds()) if (v.url && Date.now() - (v.at || 0) > 30 * 60 * 1000) { try { await importUrl(v.url, true, k); } catch {} }
+  for (const [k, v] of myFeeds()) if (v.url && (!('color' in v) || Date.now() - (v.at || 0) > 30 * 60 * 1000)) { try { await importUrl(v.url, true, k); } catch {} }
 }
 function renderCals(){
   const f = myFeeds();
@@ -466,7 +474,7 @@ $('icsFile').addEventListener('change', async ev => {
   try {
     const list = toList(await f.text());
     if (!list.length) { st.textContent = 'Aucun événement trouvé dans ce fichier.'; return; }
-    await put('imports', S.me + ':file', {events: list, name: parseICS.calName || f.name.slice(0, 40), at: Date.now(), owner: S.me});
+    await put('imports', S.me + ':file', {events: list, name: parseICS.calName || f.name.slice(0, 40), color: parseICS.calColor || '', at: Date.now(), owner: S.me});
     st.textContent = list.length + ' événements importés.'; renderCals();
     toast('Calendrier importé : ' + list.length + ' événements');
   } catch (e) { st.textContent = 'Ce fichier n’a pas pu être lu.'; }
@@ -474,51 +482,92 @@ $('icsFile').addEventListener('change', async ev => {
 });
 
 /* ---------- calendar ---------- */
-function eventsOn(from, to, all){
-  const map = {};
-  const add = (key, x) => (map[key] ||= []).push(x);
+const PAL = ['#e5484d', '#30a46c', '#3e8ed0', '#d6409f', '#f08c00', '#8e4ec6', '#12a594'];
+function calColor(imp){
+  if (/^#[0-9a-f]{6}$/i.test(imp.color || '')) return imp.color;
+  let h = 0; for (const c of imp.name || '') h = (h * 31 + c.charCodeAt(0)) | 0; return PAL[(h >>> 0) % PAL.length];
+}
+const dayOf = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+function durDays(e){
+  if (!e.e) return 0;
+  const s = dayOf(startDate(e)); let end;
+  if (e.a) end = parseYmd(e.e); else { const t = new Date(e.e); end = dayOf(t); if (end > s && t.getHours() === 0 && t.getMinutes() === 0) end = addDays(end, -1); }
+  return Math.max(0, Math.round((end - s) / 864e5));
+}
+/* every item as a span of days: {s, e (Date, day), kind, title, who, color, …} */
+function spans(from, to, all){
+  const out = [];
   for (const [id, e] of Object.entries(S.events)) {
     if (!e.date) continue; const d = parseYmd(e.date);
-    if (d >= from && d <= to) add(e.date, {kind: 'ev', id, title: e.title, time: e.start ? e.start + (e.end ? '–' + e.end : '') : 'Journée', who: e.who, imp: e.important, note: e.note, sort: e.start || '00:00'});
+    if (d >= from && d <= to) out.push({s: d, e: d, kind: 'ev', id, title: e.title, time: e.start ? e.start + (e.end ? '–' + e.end : '') : 'Journée', who: e.who, color: colorOf(e.who), imp: e.important, note: e.note, sort: e.start || '00:00'});
   }
   for (const [key, imp] of Object.entries(S.imports)) {
-    const owner = imp.owner || key, cal = imp.name || 'iPhone';
-    for (const e of imp.events || []) for (const d of expand(e, from, to)) {
-      const t = e.a ? 'Journée' : pad(d.getHours()) + ':' + pad(d.getMinutes());
-      add(ymd(d), {kind: 'imp', title: e.t, time: t + (e.l ? ' · ' + e.l : ''), who: owner, sort: e.a ? '00:00' : t, ios: true, cal});
+    const owner = imp.owner || key, cal = imp.name || 'iPhone', color = calColor(imp);
+    for (const e of imp.events || []) {
+      const n = durDays(e);
+      for (const d of expand(e, addDays(from, -n), to)) {
+        const s = dayOf(d), t = e.a ? 'Journée' : pad(d.getHours()) + ':' + pad(d.getMinutes());
+        if (addDays(s, n) < from) continue;
+        out.push({s, e: addDays(s, n), kind: 'imp', title: e.t, time: (n ? 'Jusqu’au ' + addDays(s, n).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}) : t) + (e.l ? ' · ' + e.l : ''), who: owner, color, sort: e.a || n ? '00:00' : t, ios: true, cal});
+      }
     }
   }
   for (const [id, t] of Object.entries(S.tasks)) {
     if (!t.due || t.done) continue; const d = parseYmd(t.due);
-    if (d >= from && d <= to) add(t.due, {kind: 'task', id, title: t.title, time: 'Tâche', who: t.who, sort: '99'});
+    if (d >= from && d <= to) out.push({s: d, e: d, kind: 'task', id, title: t.title, time: 'Tâche', who: t.who, color: colorOf(t.who), sort: '99'});
   }
   for (const [id, r] of Object.entries(S.recurring)) {
-    for (let d = new Date(from); d <= to; d = addDays(d, 1)) if (matches(r, d) && !(r.doneFor === ymd(d))) add(ymd(d), {kind: 'rec', id, title: r.title, time: 'Récurrente' + (MOM[r.moment] ? ' · ' + MOM[r.moment] : ''), who: r.who, sort: '98'});
+    for (let d = new Date(from); d <= to; d = addDays(d, 1)) if (matches(r, d) && r.doneFor !== ymd(d)) out.push({s: new Date(d), e: new Date(d), kind: 'rec', id, title: r.title, time: 'Récurrente' + (MOM[r.moment] ? ' · ' + MOM[r.moment] : ''), who: r.who, color: colorOf(r.who), sort: '98'});
   }
   const ok = x => all || S.filter === 'all' || x.who === S.filter || x.who === 'both';
-  for (const k in map) map[k] = map[k].filter(ok).sort((a, b) => a.sort.localeCompare(b.sort));
+  return out.filter(ok);
+}
+function eventsOn(from, to, all){
+  const map = {};
+  for (const x of spans(from, to, all)) {
+    for (let d = x.s < from ? new Date(from) : new Date(x.s); d <= x.e && d <= to; d = addDays(d, 1))
+      (map[ymd(d)] ||= []).push({...x, first: ymd(d) === ymd(x.s)});
+  }
+  for (const k in map) map[k].sort((a, b) => a.sort.localeCompare(b.sort));
   return map;
 }
+const initial = id => id === 'both' ? (memberIds().map(m => (nameOf(m)[0] || '').toUpperCase()).join('') || '♥') : (nameOf(id)[0] || '?').toUpperCase();
 function renderCal(){
-  const v = S.view, first = addDays(v, -((v.getDay() + 6) % 7));
-  const last = addDays(first, 41);
+  const v = S.view, first = addDays(v, -((v.getDay() + 6) % 7)), last = addDays(first, 41);
   $('month').textContent = v.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
-  const map = eventsOn(first, last), today = ymd(new Date());
-  let h = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="dow">${d}</div>`).join('');
-  for (let i = 0; i < 42; i++) {
-    const d = addDays(first, i), k = ymd(d), ev = map[k] || [];
-    const cls = ['day', d.getMonth() !== v.getMonth() && 'out', k === today && 'today', k === S.sel && 'sel'].filter(Boolean).join(' ');
-    h += `<button class="${cls}" data-day="${k}" aria-label="${d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})}${ev.length ? ', ' + ev.length + ' élément(s)' : ''}"><span class="n">${d.getDate()}</span>
-      <span class="dots">${ev.slice(0, 6).map(x => `<span class="dot" style="background:${colorOf(x.who)}"></span>`).join('')}</span>
-      ${ev.slice(0, 3).map(x => `<span class="pill" style="background:${colorOf(x.who)}">${esc(x.title)}</span>`).join('')}${ev.length > 3 ? `<span class="pill" style="background:var(--mute)">+${ev.length - 3}</span>` : ''}</button>`;
+  const all = spans(first, last), today = ymd(new Date()), LANES = 3;
+  let h = '<div class="dows">' + ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="dow">${d}</div>`).join('') + '</div>';
+  for (let w = 0; w < 6; w++) {
+    const ws = addDays(first, 7 * w), we = addDays(ws, 6);
+    const segs = all.filter(x => x.s <= we && x.e >= ws).map(x => {
+      const c0 = Math.max(0, Math.round((x.s - ws) / 864e5)), c1 = Math.min(6, Math.round((x.e - ws) / 864e5));
+      return {...x, c0, c1, cutL: x.s < ws, cutR: x.e > we};
+    }).sort((a, b) => a.c0 - b.c0 || (b.c1 - b.c0) - (a.c1 - a.c0) || (a.kind === 'task' || a.kind === 'rec') - (b.kind === 'task' || b.kind === 'rec') || a.sort.localeCompare(b.sort));
+    const lanes = [], more = Array(7).fill(0); let bars = '';
+    for (const g of segs) {
+      let l = 0; while (lanes[l] && lanes[l].some(([a, b]) => g.c0 <= b && g.c1 >= a)) l++;
+      (lanes[l] ||= []).push([g.c0, g.c1]);
+      if (l >= LANES) { for (let c = g.c0; c <= g.c1; c++) more[c]++; continue; }
+      const cls = ['bar', g.cutL && 'cl', g.cutR && 'cr', (g.kind === 'task' || g.kind === 'rec') && 'todo'].filter(Boolean).join(' ');
+      bars += `<div class="${cls}" style="grid-column:${g.c0 + 1}/${g.c1 + 2};grid-row:${l + 2};--c:${g.color}"><span class="bdg" style="background:${colorOf(g.who)}">${esc(initial(g.who))}</span>${esc(g.title)}</div>`;
+    }
+    let cells = '';
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(ws, i), k = ymd(d);
+      const cls = ['day', d.getMonth() !== v.getMonth() && 'out', k === today && 'today', k === S.sel && 'sel'].filter(Boolean).join(' ');
+      cells += `<button class="${cls}" style="grid-column:${i + 1}" data-day="${k}" aria-label="${d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})}"><span class="n">${d.getDate()}</span></button>`
+        + (more[i] ? `<div class="more" style="grid-column:${i + 1}">+${more[i]}</div>` : '');
+    }
+    h += `<div class="wk">${cells}${bars}</div>`;
   }
   $('grid').innerHTML = h;
   const sd = parseYmd(S.sel);
   $('selTitle').textContent = sd.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
   const items = eventsOn(sd, sd)[S.sel] || [];
-  $('agenda').innerHTML = items.length ? items.map(x => `<li class="item"><span class="bar2" style="background:${colorOf(x.who)}"></span>
+  $('agenda').innerHTML = items.length ? items.map(x => `<li class="item"><span class="bar2" style="background:${x.color}"></span>
     <div class="main" ${x.kind === 'ev' ? `data-ev="${esc(x.id)}"` : x.kind === 'task' ? `data-task="${esc(x.id)}"` : x.kind === 'rec' ? `data-rec="${esc(x.id)}"` : ''}><div class="t">${x.imp ? '<span class="star">! </span>' : ''}${esc(x.title)}</div>
-    <div class="m">${esc(x.time)} · ${esc(shortName(x.who))}${x.ios ? ' · ' + esc(x.cal) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div></li>`).join('')
+    <div class="m">${esc(x.time)}${x.ios ? ' · ' + esc(x.cal) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
+    <span class="bdg big" style="background:${colorOf(x.who)}" title="${esc(nameOf(x.who))}">${esc(initial(x.who))}</span></li>`).join('')
     : '<li class="empty">Rien de prévu ce jour-là.</li>';
   const fl = [['all', 'Tous', 'var(--mute)'], ...[S.me, ...others()].filter(Boolean).map(id => [id, shortName(id), colorOf(id)])];
   $('filters').innerHTML = fl.map(([id, n, c]) => `<button class="chip" data-filter="${esc(id)}" aria-pressed="${S.filter === id}"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`).join('');
@@ -591,9 +640,9 @@ function renderHome(){
   $('today').textContent = new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
   /* upcoming events */
   const t0 = today0(), map = eventsOn(t0, addDays(t0, 30), true), up = [];
-  Object.keys(map).sort().forEach(k => map[k].forEach(x => { if (x.kind !== 'task' && x.kind !== 'rec') up.push({...x, day: k}); }));
+  Object.keys(map).sort().forEach(k => map[k].forEach(x => { if (x.kind !== 'task' && x.kind !== 'rec' && (x.first || k === ymd(t0))) up.push({...x, day: k}); }));
   $('upcoming').innerHTML = up.length ? up.slice(0, 5).map(x => { const d = parseYmd(x.day);
-    return `<li class="item"><div class="when"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('fr-FR', {weekday: 'short'}))}</span></div><span class="bar2" style="background:${colorOf(x.who)}"></span>
+    return `<li class="item"><div class="when"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('fr-FR', {weekday: 'short'}))}</span></div><span class="bar2" style="background:${x.color}"></span>
     <div class="main" ${x.kind === 'ev' ? `data-ev="${esc(x.id)}"` : `data-day="${x.day}"`}><div class="t">${x.imp ? '<span class="star">! </span>' : ''}${esc(x.title)}</div><div class="m">${esc(x.time)} · ${esc(shortName(x.who))}</div></div></li>`; }).join('')
     : '<li class="empty">Rien de prévu dans les 30 prochains jours.</li>';
   /* tasks to do */
@@ -871,7 +920,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '10';
+const APP_VERSION = '11';
 let swReg = null;
 async function checkUpdate(){
   try {
