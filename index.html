@@ -49,6 +49,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 header{position:relative;flex:none;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+/* iOS 26+ : en app écran d'accueil la barre d'état floute ~80pt et safe-area-inset-top peut valoir 0 : on descend la barre sous la zone floue */
+@media (display-mode:standalone){header{padding-top:max(calc(env(safe-area-inset-top) + 26px),86px)}}
 .bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
 h1,h2,.block>h3{font-family:Fredoka,Nunito,sans-serif}
 h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;flex:1}
@@ -927,7 +929,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '14';
+const APP_VERSION = '15';
 let swReg = null;
 async function checkUpdate(){
   try {
