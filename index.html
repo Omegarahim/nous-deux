@@ -266,19 +266,19 @@ body.locked{overflow:hidden}
 </form></dialog>
 
 <dialog id="impDlg"><form class="dlg" id="impForm">
-  <h2>Importer mon calendrier iPhone</h2>
+  <h2>Mes calendriers iPhone</h2>
+  <ul class="list" id="calList"></ul>
   <ol class="note" style="margin:0;padding-left:20px">
-    <li>Ouvrez l’app <b>Calendrier</b> de l’iPhone, touchez <b>Calendriers</b> en bas.</li>
-    <li>Touchez le <b>ⓘ</b> à droite de votre calendrier iCloud.</li>
-    <li>Activez <b>Calendrier public</b>, puis <b>Partager le lien › Copier</b>.</li>
-    <li>Collez le lien ici.</li>
+    <li>App <b>Calendrier</b> › <b>Calendriers</b> › <b>ⓘ</b> à côté du calendrier à partager (Garde, Astreintes…).</li>
+    <li>Activez <b>Calendrier public</b> › <b>Partager le lien</b> › <b>Copier</b>, puis collez ici.</li>
   </ol>
-  <label>Lien du calendrier<input type="text" id="icsUrl" placeholder="webcal://p…-caldav.icloud.com/published/…" autocomplete="off" inputmode="url"></label>
-  <p class="note" style="margin:0">Votre planning se met ensuite à jour tout seul à chaque ouverture de l’app. Vos événements apparaissent à votre couleur, visibles par vous deux.</p>
+  <label>Lien(s) à ajouter<textarea id="icsUrl" placeholder="webcal://…icloud.com/published/…  (plusieurs liens possibles, un par ligne)" autocomplete="off"></textarea></label>
+  <p class="note" style="margin:0">À faire une seule fois par calendrier : ensuite tout se met à jour seul à chaque ouverture. Seuls les calendriers ajoutés ici sont visibles par vous deux.</p>
   <details><summary>Ou choisir un fichier .ics</summary><input type="file" id="icsFile" accept=".ics,text/calendar" style="margin-top:8px"></details>
   <p class="status" id="impStatus"></p>
-  <div class="acts"><button type="button" class="btn del" id="impClear">Retirer mon import</button><button type="button" class="btn" data-close>Fermer</button><button class="btn pri" id="impGo">Importer</button></div>
+  <div class="acts"><button type="button" class="btn" data-close>Fermer</button><button class="btn pri" id="impGo">Ajouter</button></div>
 </form></dialog>
+
 
 <dialog id="feedDlg"><div class="dlg">
   <h2>Notifications</h2>
@@ -362,13 +362,14 @@ function icsDate(v, params){
 const loc = d => ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 function parseICS(text){
   const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
-  const out = []; let ev = null, depth = 0;
+  const out = []; let ev = null, depth = 0; parseICS.calName = '';
   const unesc = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1');
   for (const line of lines){
     if (line === 'BEGIN:VEVENT') { ev = {x: []}; continue; }
     if (line.startsWith('BEGIN:') && ev) { depth++; continue; }
     if (line.startsWith('END:') && ev && depth) { depth--; continue; }
     if (line === 'END:VEVENT') { if (ev?.s) out.push(ev); ev = null; continue; }
+    if (!ev && /^X-WR-CALNAME:/i.test(line)) { parseICS.calName = line.slice(13).trim().slice(0, 40); continue; }
     if (!ev || depth) continue;
     const i = line.indexOf(':'); if (i < 0) continue;
     const [name, ...ps] = line.slice(0, i).split(';'); const val = line.slice(i + 1);
@@ -426,32 +427,38 @@ async function fetchIcs(url){
   if (error) { let m = 'Import impossible'; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
   return data.ics;
 }
-async function importUrl(url, quiet){
-  const list = toList(await fetchIcs(url));
-  await put('imports', S.me, {events: list, url, name: 'iCloud', at: Date.now(), owner: S.me});
-  if (!quiet) toast('Calendrier importé : ' + list.length + ' événements');
-  return list.length;
+const myFeeds = () => Object.entries(S.imports).filter(([k, v]) => (v.owner || k) === S.me);
+function feedKey(url){ let h = 0; for (const c of url) h = (h * 31 + c.charCodeAt(0)) | 0; return S.me + ':' + (h >>> 0).toString(36); }
+async function importUrl(url, quiet, key){
+  const list = toList(await fetchIcs(url)), name = parseICS.calName;
+  key = key || feedKey(url.replace(/^webcals?:/i, 'https:'));
+  await put('imports', key, {events: list, url, name: name || S.imports[key]?.name || 'Calendrier', at: Date.now(), owner: S.me});
+  if (!quiet) toast('« ' + (name || 'Calendrier') + ' » importé : ' + list.length + ' événements');
+  return name || 'Calendrier';
 }
-/* synchro automatique : à l'ouverture, si le dernier import par lien date de plus de 30 min */
+/* synchro automatique : à l'ouverture, chaque calendrier lié plus vieux que 30 min */
 async function syncIcs(){
-  const imp = S.imports[S.me];
-  if (imp?.url && Date.now() - (imp.at || 0) > 30 * 60 * 1000) { try { await importUrl(imp.url, true); } catch {} }
+  for (const [k, v] of myFeeds()) if (v.url && Date.now() - (v.at || 0) > 30 * 60 * 1000) { try { await importUrl(v.url, true, k); } catch {} }
 }
-$('importBtn').onclick = () => {
-  const imp = S.imports[S.me];
-  $('icsUrl').value = imp?.url || '';
-  $('impStatus').textContent = imp ? (imp.events?.length || 0) + ' événements importés, mis à jour ' + ago(imp.at) + '.' : '';
-  $('impClear').hidden = !imp;
-  $('impDlg').showModal();
-};
+function renderCals(){
+  const f = myFeeds();
+  $('calList').innerHTML = f.length ? f.map(([k, v]) => `<li class="item"><span class="bar2" style="background:${colorOf(S.me)}"></span><div class="main"><div class="t">${esc(v.name || 'Calendrier')}</div><div class="m">${(v.events || []).length} événements · mis à jour ${esc(ago(v.at))}</div></div><button type="button" class="x" data-caldel="${esc(k)}" aria-label="Retirer">×</button></li>`).join('')
+    : '<li class="empty">Aucun calendrier lié pour l’instant.</li>';
+}
+$('calList').addEventListener('click', e => { const b = e.target.closest('[data-caldel]'); if (b) { del('imports', b.dataset.caldel); renderCals(); } });
+$('importBtn').onclick = () => { $('icsUrl').value = ''; $('impStatus').textContent = ''; renderCals(); $('impDlg').showModal(); };
 $('impForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const url = $('icsUrl').value.trim(), st = $('impStatus');
-  if (!url) { st.textContent = 'Collez d’abord le lien de votre calendrier.'; return; }
-  $('impGo').disabled = true; st.textContent = 'Import en cours…';
-  try { const n = await importUrl(url); st.textContent = n + ' événements importés. Synchro automatique activée.'; $('impClear').hidden = false; }
-  catch (x) { st.textContent = x.message; }
-  $('impGo').disabled = false;
+  const urls = $('icsUrl').value.split(/\s+/).filter(u => /^(webcals?|https):\/\//i.test(u)), st = $('impStatus');
+  if (!urls.length) { st.textContent = 'Collez d’abord le lien d’un calendrier (webcal://…).'; return; }
+  $('impGo').disabled = true; const ok = [], ko = [];
+  for (const u of urls) {
+    st.textContent = 'Import en cours… (' + (ok.length + ko.length + 1) + '/' + urls.length + ')';
+    try { ok.push(await importUrl(u, true)); } catch (x) { ko.push(x.message); }
+  }
+  st.textContent = (ok.length ? 'Ajouté : ' + ok.join(', ') + '. ' : '') + (ko.length ? 'Erreur : ' + ko[0] : '');
+  if (ok.length) $('icsUrl').value = '';
+  renderCals(); $('impGo').disabled = false;
 });
 $('icsFile').addEventListener('change', async ev => {
   const f = ev.target.files[0]; if (!f) return;
@@ -459,13 +466,12 @@ $('icsFile').addEventListener('change', async ev => {
   try {
     const list = toList(await f.text());
     if (!list.length) { st.textContent = 'Aucun événement trouvé dans ce fichier.'; return; }
-    await put('imports', S.me, {events: list, name: f.name.slice(0, 80), at: Date.now(), owner: S.me});
-    st.textContent = list.length + ' événements importés.'; $('impClear').hidden = false;
+    await put('imports', S.me + ':file', {events: list, name: parseICS.calName || f.name.slice(0, 40), at: Date.now(), owner: S.me});
+    st.textContent = list.length + ' événements importés.'; renderCals();
     toast('Calendrier importé : ' + list.length + ' événements');
   } catch (e) { st.textContent = 'Ce fichier n’a pas pu être lu.'; }
   ev.target.value = '';
 });
-$('impClear').onclick = () => { if (S.imports[S.me]) { del('imports', S.me); $('impStatus').textContent = 'Import retiré.'; $('icsUrl').value = ''; $('impClear').hidden = true; } };
 
 /* ---------- calendar ---------- */
 function eventsOn(from, to, all){
@@ -475,10 +481,11 @@ function eventsOn(from, to, all){
     if (!e.date) continue; const d = parseYmd(e.date);
     if (d >= from && d <= to) add(e.date, {kind: 'ev', id, title: e.title, time: e.start ? e.start + (e.end ? '–' + e.end : '') : 'Journée', who: e.who, imp: e.important, note: e.note, sort: e.start || '00:00'});
   }
-  for (const [owner, imp] of Object.entries(S.imports)) {
+  for (const [key, imp] of Object.entries(S.imports)) {
+    const owner = imp.owner || key, cal = imp.name || 'iPhone';
     for (const e of imp.events || []) for (const d of expand(e, from, to)) {
       const t = e.a ? 'Journée' : pad(d.getHours()) + ':' + pad(d.getMinutes());
-      add(ymd(d), {kind: 'imp', title: e.t, time: t + (e.l ? ' · ' + e.l : ''), who: owner, sort: e.a ? '00:00' : t, ios: true});
+      add(ymd(d), {kind: 'imp', title: e.t, time: t + (e.l ? ' · ' + e.l : ''), who: owner, sort: e.a ? '00:00' : t, ios: true, cal});
     }
   }
   for (const [id, t] of Object.entries(S.tasks)) {
@@ -511,7 +518,7 @@ function renderCal(){
   const items = eventsOn(sd, sd)[S.sel] || [];
   $('agenda').innerHTML = items.length ? items.map(x => `<li class="item"><span class="bar2" style="background:${colorOf(x.who)}"></span>
     <div class="main" ${x.kind === 'ev' ? `data-ev="${esc(x.id)}"` : x.kind === 'task' ? `data-task="${esc(x.id)}"` : x.kind === 'rec' ? `data-rec="${esc(x.id)}"` : ''}><div class="t">${x.imp ? '<span class="star">! </span>' : ''}${esc(x.title)}</div>
-    <div class="m">${esc(x.time)} · ${esc(shortName(x.who))}${x.ios ? ' · iPhone' : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div></li>`).join('')
+    <div class="m">${esc(x.time)} · ${esc(shortName(x.who))}${x.ios ? ' · ' + esc(x.cal) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div></li>`).join('')
     : '<li class="empty">Rien de prévu ce jour-là.</li>';
   const fl = [['all', 'Tous', 'var(--mute)'], ...[S.me, ...others()].filter(Boolean).map(id => [id, shortName(id), colorOf(id)])];
   $('filters').innerHTML = fl.map(([id, n, c]) => `<button class="chip" data-filter="${esc(id)}" aria-pressed="${S.filter === id}"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`).join('');
@@ -864,7 +871,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 let swReg = null;
 async function checkUpdate(){
   try {
