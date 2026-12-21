@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Nounou&amp;Nouna">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" href="icons/icon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=14">
+<link rel="icon" href="icons/icon-64.png?v=14">
 <script src="js/config.js"></script>
 <script>try{if(localStorage.getItem('nd-theme')==='dark')document.documentElement.dataset.mode='dark'}catch(e){}</script>
 <title>Nounou&amp;Nouna</title>
@@ -175,7 +175,7 @@ body.locked{overflow:hidden}
 </div></header>
 
 <div id="login" hidden><form class="box" id="lgForm">
-  <img src="icons/icon-180.png" alt="">
+  <img src="icons/icon-180.png?v=14" alt="">
   <h2 class="brand">Nounou<span>&amp;</span>Nouna</h2>
   <p class="note" style="margin:0">Votre organisation à deux : rendez-vous, planning et tâches de la maison. Pas de compte à créer : la première personne choisit le code du couple, l’autre entre le même code.</p>
   <label>Votre prénom<input type="text" id="lgName" required autocomplete="given-name" placeholder="Rahim"></label>
@@ -927,7 +927,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '13';
+const APP_VERSION = '14';
 let swReg = null;
 async function checkUpdate(){
   try {
