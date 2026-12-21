@@ -49,14 +49,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 header{position:relative;flex:none;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-/* iOS 26+ : en app écran d'accueil la barre d'état floute ~80pt et safe-area-inset-top peut valoir 0 : on descend la barre sous la zone floue */
-@media (display-mode:standalone){header{padding-top:max(calc(env(safe-area-inset-top) + 26px),86px)}}
-.bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.topbar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
 h1,h2,.block>h3{font-family:Fredoka,Nunito,sans-serif}
 h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;flex:1}
 .brand{font-family:Sniglet,Fredoka,sans-serif;font-weight:800;white-space:nowrap}
 h1.brand{font-size:clamp(17px,5.2vw,26px);overflow:hidden;text-overflow:ellipsis}
-.bar{gap:8px}.bar .av{width:26px;height:26px;font-size:12px}.who{gap:4px}
+.topbar{gap:8px}.topbar .av{width:26px;height:26px;font-size:12px}.who{gap:4px}
 @media(max-width:380px){.icon{width:42px;height:42px}}
 .brand span{color:var(--deep)}
 h2{font-size:22px;margin:0;font-weight:700}
@@ -169,7 +167,7 @@ body.locked{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="bar">
+<header><div class="topbar">
   <h1 class="brand">Nounou<span>&amp;</span>Nouna</h1>
   <div class="who" id="who"></div>
   <button class="icon" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
@@ -929,7 +927,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '15';
+const APP_VERSION = '16';
 let swReg = null;
 async function checkUpdate(){
   try {
