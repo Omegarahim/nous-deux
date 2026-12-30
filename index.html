@@ -338,9 +338,10 @@ async function del(col, id){
   if (error) toast('Suppression impossible');
 }
 async function notify(kind, task, to){
-  to = [...new Set(to.filter(x => x && x !== 'both' && x !== S.me))];
+  // Une tâche ajoutée prévient aussi son auteur (pour soi ou pour nous deux) ; « terminé » ne prévient que l'autre.
+  to = [...new Set(to.filter(x => x && x !== 'both' && (kind === 'assign' || x !== S.me)))];
   if (!to.length) return;
-  await sb.from('items').insert({col: 'activity', id: uid(), data: {kind, task: task.title, taskId: task.id, by: S.me, to, at: Date.now()}});
+  await sb.from('items').insert({col: 'activity', id: uid(), data: {kind, task: task.title, taskId: task.id, who: task.who, by: S.me, to, at: Date.now()}});
 }
 
 /* ---------- people ---------- */
@@ -748,7 +749,12 @@ $('rDel').onclick = () => { const id = editRec, old = S.recurring[id]; del('recu
 /* ---------- notifications feed ---------- */
 function unread(){ const seen = S.members[S.me]?.lastSeen || 0; return S.activity.filter(a => a.at > seen); }
 function renderBell(){ const n = unread().length; $('badge').hidden = !n; $('badge').textContent = n > 9 ? '9+' : n; if (S.me) setBadge(n); }
-function actText(a){ return a.kind === 'done' ? `${nameOf(a.by)} a terminé « ${a.task} »` : `${nameOf(a.by)} vous a donné « ${a.task} »`; }
+function actText(a){
+  if (a.kind === 'done') return `${nameOf(a.by)} a terminé « ${a.task} »`;
+  const both = a.who === 'both';
+  if (a.by === S.me) return both ? `Vous avez ajouté « ${a.task} » pour vous deux` : `Vous avez ajouté « ${a.task} » pour vous`;
+  return both ? `${nameOf(a.by)} a ajouté « ${a.task} » pour vous deux` : `${nameOf(a.by)} vous a donné « ${a.task} »`;
+}
 function ago(t){ const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'à l’instant'; if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h'; return new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}); }
 $('bell').onclick = () => {
   const seen = S.members[S.me]?.lastSeen || 0;
@@ -760,7 +766,7 @@ $('bell').onclick = () => {
   if (S.me && S.members[S.me]) put('members', S.me, {...S.members[S.me], lastSeen: Date.now()});
 };
 $('notifPerm').onclick = async () => { $('notifPerm').hidden = true; await enablePush(); };
-function alertNew(a){ toast(actText(a)); }
+function alertNew(a){ if (a.by !== S.me) toast(actText(a)); }
 
 /* ---------- profile ---------- */
 function openMe(){ $('darkToggle').checked = document.documentElement.dataset.mode === 'dark'; if (!S.me) return; const m = S.members[S.me] || {}; $('meName').value = m.name || ''; $('meColor').value = m.color || (others().length && S.members[others()[0]].color === 'a' ? 'b' : 'a'); $('meDlg').showModal(); }
@@ -927,7 +933,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '16';
+const APP_VERSION = '17';
 let swReg = null;
 async function checkUpdate(){
   try {

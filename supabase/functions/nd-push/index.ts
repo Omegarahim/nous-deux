@@ -31,13 +31,18 @@ Deno.serve(async (req) => {
 
     const { data: item } = await admin.from("items").select("data").eq("col", "activity").eq("id", String(body.id)).single();
     if (!item) return json({ ok: 0 });
-    const a = item.data as { kind: string; task: string; by: string; to: string[] };
+    const a = item.data as { kind: string; task: string; by: string; to: string[]; who?: string };
     const { data: m } = await admin.from("items").select("data").eq("col", "members").eq("id", a.by).single();
     const who = (m?.data as { name?: string })?.name || "Votre moitié";
     const task = a.task.length > 120 ? a.task.slice(0, 119) + "…" : a.task;
-    const note = a.kind === "done"
+    const both = a.who === "both";
+    const noteFor = (u: string) => a.kind === "done"
       ? { title: "Tâche terminée ✓", body: `${who} a terminé « ${task} »`, url: "#accueil" }
-      : { title: "Nouvelle tâche pour vous", body: `${who} vous a donné « ${task} »`, url: "#accueil" };
+      : u === a.by
+        ? { title: both ? "Tâche commune ajoutée" : "Tâche ajoutée", body: both ? `Vous avez ajouté « ${task} » pour vous deux` : `Vous avez ajouté « ${task} » pour vous`, url: "#accueil" }
+        : both
+          ? { title: "Nouvelle tâche commune", body: `${who} a ajouté « ${task} » pour vous deux`, url: "#accueil" }
+          : { title: "Nouvelle tâche pour vous", body: `${who} vous a donné « ${task} »`, url: "#accueil" };
 
     webpush.setVapidDetails("mailto:notifications@nous-deux.app", cfg.vapid_public!, cfg.vapid_private!);
     let ok = 0;
@@ -46,7 +51,7 @@ Deno.serve(async (req) => {
       const { data: badge } = await admin.rpc("badge_count", { u: s.user_id });
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          JSON.stringify({ ...note, tag: String(body.id), badge: Number(badge) || 0 }), { TTL: 86400, urgency: "high" });
+          JSON.stringify({ ...noteFor(s.user_id), tag: String(body.id), badge: Number(badge) || 0 }), { TTL: 86400, urgency: "high" });
         ok++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;
