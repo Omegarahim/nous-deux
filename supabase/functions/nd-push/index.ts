@@ -36,7 +36,9 @@ Deno.serve(async (req) => {
     const who = (m?.data as { name?: string })?.name || "Votre moitié";
     const task = a.task.length > 120 ? a.task.slice(0, 119) + "…" : a.task;
     const both = a.who === "both";
-    const noteFor = (u: string) => a.kind === "done"
+    const noteFor = (u: string) => a.kind === "reminder"
+      ? { title: "Rappel de tâche", body: both ? `« ${task} » pour vous deux` : `« ${task} » pour vous`, url: "#accueil" }
+      : a.kind === "done"
       ? { title: "Tâche terminée ✓", body: `${who} a terminé « ${task} »`, url: "#accueil" }
       : u === a.by
         ? { title: both ? "Tâche commune ajoutée" : "Tâche ajoutée", body: both ? `Vous avez ajouté « ${task} » pour vous deux` : `Vous avez ajouté « ${task} » pour vous`, url: "#accueil" }

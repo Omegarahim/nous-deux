@@ -752,6 +752,7 @@ function renderBell(){ const n = unread().length; $('badge').hidden = !n; $('bad
 function actText(a){
   if (a.kind === 'done') return `${nameOf(a.by)} a terminé « ${a.task} »`;
   const both = a.who === 'both';
+  if (a.kind === 'reminder') return `Rappel : « ${a.task} »` + (both ? ' pour vous deux' : ' pour vous');
   if (a.by === S.me) return both ? `Vous avez ajouté « ${a.task} » pour vous deux` : `Vous avez ajouté « ${a.task} » pour vous`;
   return both ? `${nameOf(a.by)} a ajouté « ${a.task} » pour vous deux` : `${nameOf(a.by)} vous a donné « ${a.task} »`;
 }
@@ -933,7 +934,7 @@ function firstRun(name){
   if (session) start(session.user); else showLogin();
 })();
 /* ---------- mise à jour automatique : recharge dès qu'une nouvelle version est en ligne ---------- */
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 let swReg = null;
 async function checkUpdate(){
   try {
