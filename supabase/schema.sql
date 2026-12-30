@@ -105,7 +105,8 @@ begin
   perform net.http_post(
     url := 'https://msqkeuaylczcpekrdmvk.supabase.co/functions/v1/nd-push',
     body := jsonb_build_object('id', new.id),
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-hook-secret', s));
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-hook-secret', s),
+    timeout_milliseconds := 20000);
   return null;
 exception when others then return null;
 end $$;
